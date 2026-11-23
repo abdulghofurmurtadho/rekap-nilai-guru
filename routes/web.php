@@ -96,4 +96,7 @@ Route::middleware('auth')->group(function (): void {
 
     // Riwayat Aktivitas (Audit Log)
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+
+    // Panduan Penggunaan untuk Guru
+    Route::view('/panduan', 'guide.index')->name('guide.index');
 });

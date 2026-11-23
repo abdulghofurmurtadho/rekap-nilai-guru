@@ -34,6 +34,25 @@
         </div>
     </div>
 
+    {{-- Banner ramah menuju Panduan Penggunaan --}}
+    <div class="mb-6 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+                </svg>
+            </div>
+            <div class="text-sm text-indigo-950">
+                <span class="font-semibold">Baru pertama kali pakai atau bingung mulai dari mana?</span>
+                <span class="text-indigo-800 block sm:inline">Ikuti panduan singkat langkah demi langkah dari awal sampai cetak rapor.</span>
+            </div>
+        </div>
+        <a href="{{ route('guide.index') }}"
+           class="inline-flex items-center gap-1.5 self-start sm:self-center shrink-0 rounded-lg bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-800">
+            <span>Lihat Panduan Langkah demi Langkah &rarr;</span>
+        </a>
+    </div>
+
     @if (! $profileComplete)
         <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div class="flex items-start gap-2.5">
