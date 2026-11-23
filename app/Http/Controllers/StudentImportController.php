@@ -52,11 +52,13 @@ class StudentImportController extends Controller
 
         $validated = $request->validate([
             'class_id' => ['required', 'integer'],
-            'file' => ['required', 'file', 'max:5120'],
+            'file' => ['required', 'file', 'max:5120', 'extensions:xlsx,xls,csv', 'mimes:xlsx,xls,csv,txt'],
         ], [
             'class_id.required' => 'Pilih kelas tujuan terlebih dahulu.',
             'file.required' => 'Pilih file Excel (.xlsx/.xls) atau CSV untuk diimpor.',
             'file.max' => 'Ukuran file maksimal 5 MB.',
+            'file.extensions' => 'Format file harus .xlsx, .xls, atau .csv.',
+            'file.mimes' => 'Tipe file tidak valid. Gunakan file Excel (.xlsx/.xls) atau CSV.',
         ]);
 
         $classroom = Classroom::ownedBy($userId)->findOrFail((int) $validated['class_id']);

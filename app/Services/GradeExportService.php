@@ -346,6 +346,14 @@ class GradeExportService
         $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($finalColIndex))->setWidth(15);
         $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($statusColIndex))->setWidth(18);
 
+        // Keamanan: paksa semua sel berawalan '=' (formula injection dari nama siswa/mapel/sekolah) menjadi TEKS
+        foreach ($sheet->getCoordinates() as $coordinate) {
+            $cell = $sheet->getCell($coordinate);
+            if ($cell->getDataType() === DataType::TYPE_FORMULA) {
+                $cell->setValueExplicit((string) $cell->getValue(), DataType::TYPE_STRING);
+            }
+        }
+
         $writer = new Xlsx($spreadsheet);
         ob_start();
         $writer->save('php://output');
@@ -370,15 +378,15 @@ class GradeExportService
 
         $yearText = $academicYear ? "{$academicYear->year_label} ({$academicYear->semester})" : '-';
         fputcsv($handle, ['REKAP NILAI SISWA']);
-        fputcsv($handle, ['Sekolah', $user->school_name ?: '-']);
+        fputcsv($handle, ['Sekolah', $this->csvSafe($user->school_name ?: '-')]);
         fputcsv($handle, ['Tahun Ajaran', $yearText]);
-        fputcsv($handle, ['Kelas', $classroom->name]);
-        fputcsv($handle, ['Mata Pelajaran', $subject->name, 'KKM', number_format((float) $subject->kkm, 2)]);
+        fputcsv($handle, ['Kelas', $this->csvSafe($classroom->name)]);
+        fputcsv($handle, ['Mata Pelajaran', $this->csvSafe($subject->name), 'KKM', number_format((float) $subject->kkm, 2)]);
         fputcsv($handle, []);
 
         $headers = ['No', 'NIS', 'Nama Siswa', 'L/P'];
         foreach ($components as $comp) {
-            $headers[] = $comp->name.' ('.rtrim(rtrim(number_format((float) $comp->weight_percentage, 2, '.', ''), '0'), '.').'%)';
+            $headers[] = $this->csvSafe($comp->name).' ('.rtrim(rtrim(number_format((float) $comp->weight_percentage, 2, '.', ''), '0'), '.').'%)';
         }
         $headers[] = 'Nilai Akhir';
         $headers[] = 'Status KKM';
@@ -387,8 +395,8 @@ class GradeExportService
         foreach ($students as $index => $student) {
             $row = [
                 $index + 1,
-                (string) $student->student_code,
-                $student->full_name,
+                $this->csvSafe((string) $student->student_code),
+                $this->csvSafe((string) $student->full_name),
                 $student->gender ?: '-',
             ];
 
@@ -417,6 +425,18 @@ class GradeExportService
         fclose($handle);
 
         return $csv;
+    }
+
+    /**
+     * Mencegah CSV/Formula Injection: awali dengan apostrof bila diawali karakter formula.
+     */
+    private function csvSafe(string $value): string
+    {
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 
     private function decimalsForMode(string $mode): int

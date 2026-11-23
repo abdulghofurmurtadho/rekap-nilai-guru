@@ -140,7 +140,7 @@
                                     </details>
 
                                     <form method="POST" action="{{ route('classes.destroy', $class->id) }}"
-                                          onsubmit="return confirm('Pindahkan kelas {{ $class->name }} ke Tong Sampah? Data tetap bisa dipulihkan.');">
+                                          data-confirm="Pindahkan kelas {{ $class->name }} ke Tong Sampah? Data tetap bisa dipulihkan.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"

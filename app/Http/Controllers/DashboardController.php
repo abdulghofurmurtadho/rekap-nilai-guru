@@ -25,8 +25,8 @@ class DashboardController extends Controller
         $stats = [
             'classes_count' => Classroom::ownedBy($userId)->count(),
             'subjects_count' => Subject::ownedBy($userId)->count(),
-            'students_count' => Student::ownedBy($userId)->count(),
-            'components_count' => AssessmentComponent::ownedBy($userId)->count(),
+            'students_count' => Student::ownedBy($userId)->whereHas('classroom')->count(),
+            'components_count' => AssessmentComponent::ownedBy($userId)->whereHas('classroom')->whereHas('subject')->count(),
         ];
 
         $recentLogs = AuditLog::ownedBy($userId)

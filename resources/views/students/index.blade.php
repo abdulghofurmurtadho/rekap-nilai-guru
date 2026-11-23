@@ -215,7 +215,7 @@
                                     </details>
 
                                     <form method="POST" action="{{ route('students.destroy', $student->id) }}"
-                                          onsubmit="return confirm('Pindahkan siswa {{ $student->full_name }} ke Tong Sampah?');">
+                                          data-confirm="Pindahkan siswa {{ $student->full_name }} ke Tong Sampah?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"

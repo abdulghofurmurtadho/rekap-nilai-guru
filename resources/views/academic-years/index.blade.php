@@ -133,7 +133,7 @@
                                     </details>
 
                                     <form method="POST" action="{{ route('academic-years.destroy', $year->id) }}"
-                                          onsubmit="return confirm('Pindahkan Tahun Ajaran ini ke Tong Sampah? Data tetap bisa dipulihkan.');">
+                                          data-confirm="Pindahkan Tahun Ajaran ini ke Tong Sampah? Data tetap bisa dipulihkan.">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"

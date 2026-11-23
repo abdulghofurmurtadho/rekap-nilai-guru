@@ -54,6 +54,11 @@ class TrashController extends Controller
         switch ($type) {
             case 'class':
                 $record = Classroom::onlyTrashed()->ownedBy($userId)->findOrFail($id);
+                if (! AcademicYear::ownedBy($userId)->whereKey($record->academic_year_id)->exists()) {
+                    return redirect()->route('trash.index')->withErrors([
+                        'restore' => "Kelas {$record->name} belum bisa dipulihkan karena Tahun Ajarannya masih di Tong Sampah. Pulihkan Tahun Ajaran terlebih dahulu.",
+                    ]);
+                }
                 $record->restore();
                 AuditLogger::log($userId, 'RESTORE_CLASS', 'Classroom', $record->id, "Memulihkan kelas {$record->name} dari Tong Sampah.");
 
@@ -68,6 +73,16 @@ class TrashController extends Controller
 
             case 'student':
                 $record = Student::onlyTrashed()->ownedBy($userId)->findOrFail($id);
+                if (! Classroom::ownedBy($userId)->whereKey($record->class_id)->exists()) {
+                    return redirect()->route('trash.index')->withErrors([
+                        'restore' => "Siswa {$record->full_name} belum bisa dipulihkan karena kelasnya masih di Tong Sampah. Pulihkan kelas terlebih dahulu.",
+                    ]);
+                }
+                if (Student::ownedBy($userId)->where('student_code', $record->student_code)->exists()) {
+                    return redirect()->route('trash.index')->withErrors([
+                        'restore' => "Siswa {$record->full_name} belum bisa dipulihkan karena kode/NIS {$record->student_code} kini dipakai siswa aktif lain.",
+                    ]);
+                }
                 $record->restore();
                 AuditLogger::log($userId, 'RESTORE_STUDENT', 'Student', $record->id, "Memulihkan siswa {$record->full_name} ({$record->student_code}) dari Tong Sampah.");
 

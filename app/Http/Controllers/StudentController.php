@@ -34,7 +34,9 @@ class StudentController extends Controller
 
         $search = trim((string) $request->query('q', ''));
 
+        // whereHas('classroom') memastikan siswa dari kelas di Tong Sampah tidak ikut tampil
         $query = Student::ownedBy($userId)
+            ->whereHas('classroom')
             ->with('classroom.academicYear')
             ->orderBy('full_name');
 

@@ -19,6 +19,8 @@ use Throwable;
 
 class StudentExcelService
 {
+    public const MAX_ROWS = 1000;
+
     /**
      * Membuat file template XLSX resmi dengan kolom NIS berformat TEXT (STRING).
      */
@@ -134,6 +136,16 @@ class StudentExcelService
 
         $sheet = $spreadsheet->getActiveSheet();
         $highestRow = $sheet->getHighestDataRow();
+
+        if ($highestRow > self::MAX_ROWS + 1) {
+            return [
+                'error' => 'File terlalu besar: maksimal '.self::MAX_ROWS.' baris siswa per sekali import. Pecah menjadi beberapa file.',
+                'rows' => [],
+                'valid_rows' => [],
+                'valid_count' => 0,
+                'error_count' => 0,
+            ];
+        }
 
         if ($highestRow < 2) {
             return [

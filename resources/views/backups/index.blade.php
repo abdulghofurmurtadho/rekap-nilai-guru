@@ -52,7 +52,7 @@
             </p>
 
             <form method="POST" action="{{ route('backups.restore') }}" enctype="multipart/form-data"
-                  onsubmit="return confirm('Yakin ingin me-restore data dari file backup ini? Data akun Anda saat ini akan diganti (auto-safety backup akan disimpan otomatis sebelum menimpa).');"
+                  data-confirm="Yakin ingin me-restore data dari file backup ini? Data akun Anda saat ini akan diganti (auto-safety backup akan disimpan otomatis sebelum menimpa)."
                   class="space-y-4">
                 @csrf
                 <div>

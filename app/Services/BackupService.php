@@ -18,6 +18,8 @@ class BackupService
 {
     public const SCHEMA_VERSION = '1.0.0';
 
+    public const MAX_ROWS_PER_TABLE = 50000;
+
     /**
      * Membuat snapshot lengkap seluruh data milik guru tersebut.
      *
@@ -125,9 +127,74 @@ class BackupService
             if (! array_key_exists($key, $payload['data']) || ! is_array($payload['data'][$key])) {
                 return "Struktur backup tidak lengkap: tabel '{$key}' tidak valid.";
             }
+            if (count($payload['data'][$key]) > self::MAX_ROWS_PER_TABLE) {
+                return "Backup ditolak: jumlah baris tabel '{$key}' melebihi batas aman (".self::MAX_ROWS_PER_TABLE.').';
+            }
+        }
+
+        // Skema baris per tabel: kolom wajib + validasi tipe/enum/panjang agar data malformasi tidak masuk DB
+        $rules = [
+            'academic_years' => ['id' => 'int', 'year_label' => 'str:20', 'semester' => 'enum:Ganjil,Genap'],
+            'classes' => ['id' => 'int', 'academic_year_id' => 'int', 'name' => 'str:50'],
+            'subjects' => ['id' => 'int', 'name' => 'str:100', 'kkm' => 'num:0,100', 'rounding_mode' => 'enum:nearest_int,decimal_1,decimal_2'],
+            'students' => ['id' => 'int', 'class_id' => 'int', 'student_code' => 'str:50', 'full_name' => 'str:150'],
+            'assessment_components' => ['id' => 'int', 'class_id' => 'int', 'subject_id' => 'int', 'name' => 'str:100', 'weight_percentage' => 'num:0,100'],
+            'student_scores' => ['student_id' => 'int', 'component_id' => 'int', 'score' => 'num?:0,100'],
+            'grade_summaries' => ['student_id' => 'int', 'subject_id' => 'int', 'academic_year_id' => 'int'],
+        ];
+
+        foreach ($rules as $table => $columns) {
+            foreach ($payload['data'][$table] as $i => $row) {
+                if (! is_array($row)) {
+                    return "Baris ke-".($i + 1)." pada tabel '{$table}' tidak valid.";
+                }
+                foreach ($columns as $col => $rule) {
+                    if (! $this->valueMatches($row, $col, $rule)) {
+                        return "Data tidak valid pada tabel '{$table}' baris ke-".($i + 1).", kolom '{$col}'.";
+                    }
+                }
+            }
+        }
+
+        foreach (['gender' => ['L', 'P'], 'status' => ['active', 'moved', 'graduated']] as $col => $allowed) {
+            foreach ($payload['data']['students'] as $i => $row) {
+                if (isset($row[$col]) && $row[$col] !== null && ! in_array($row[$col], $allowed, true)) {
+                    return "Nilai '{$col}' tidak valid pada tabel 'students' baris ke-".($i + 1).'.';
+                }
+            }
         }
 
         return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     */
+    private function valueMatches(array $row, string $col, string $rule): bool
+    {
+        $nullable = str_contains($rule, '?');
+        $rule = str_replace('?', '', $rule);
+
+        if (! array_key_exists($col, $row)) {
+            return $nullable;
+        }
+
+        $value = $row[$col];
+        if ($value === null) {
+            return $nullable;
+        }
+
+        [$type, $arg] = array_pad(explode(':', $rule, 2), 2, '');
+
+        return match ($type) {
+            'int' => is_int($value) && $value > 0,
+            'str' => is_string($value) && trim($value) !== '' && mb_strlen($value) <= (int) $arg,
+            'enum' => is_string($value) && in_array($value, explode(',', $arg), true),
+            'num' => is_numeric($value)
+                && (float) $value >= (float) explode(',', $arg)[0]
+                && (float) $value <= (float) explode(',', $arg)[1],
+            default => false,
+        };
     }
 
     /**
@@ -168,9 +235,12 @@ class BackupService
 
             // Pulihkan profil sekolah jika ada
             if (! empty($payload['user_profile']) && is_array($payload['user_profile'])) {
-                $profile = $payload['user_profile'];
+                $profile = array_map(
+                    fn ($v) => is_string($v) ? mb_substr($v, 0, 150) : null,
+                    $payload['user_profile']
+                );
                 $user->update([
-                    'name' => $profile['name'] ?? $user->name,
+                    'name' => ! empty($profile['name']) ? $profile['name'] : $user->name,
                     'nip_nuptk' => $profile['nip_nuptk'] ?? $user->nip_nuptk,
                     'school_name' => $profile['school_name'] ?? $user->school_name,
                     'principal_name' => $profile['principal_name'] ?? $user->principal_name,

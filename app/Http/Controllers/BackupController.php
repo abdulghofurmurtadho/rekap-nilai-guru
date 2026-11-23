@@ -54,16 +54,18 @@ class BackupController extends Controller
         $user = Auth::user();
 
         $request->validate([
-            'backup_file' => ['required', 'file', 'max:10240'],
+            'backup_file' => ['required', 'file', 'max:10240', 'extensions:json', 'mimes:json,txt'],
             'confirm_restore' => ['accepted'],
         ], [
             'backup_file.required' => 'Pilih file backup (.json) terlebih dahulu.',
             'backup_file.max' => 'Ukuran file backup maksimal 10 MB.',
+            'backup_file.extensions' => 'File backup harus berekstensi .json.',
+            'backup_file.mimes' => 'Tipe file backup tidak valid. Gunakan file .json hasil Unduh Backup.',
             'confirm_restore.accepted' => 'Anda wajib mencentang persetujuan konfirmasi sebelum melakukan restore.',
         ]);
 
         $rawContent = (string) file_get_contents($request->file('backup_file')->getRealPath());
-        $payload = json_decode($rawContent, true);
+        $payload = json_decode($rawContent, true, 16);
 
         $validationError = $this->backupService->validatePayload($payload);
         if ($validationError !== null) {
@@ -94,6 +96,9 @@ class BackupController extends Controller
     {
         $user = Auth::user();
         $safeName = basename($filename);
+        if (! preg_match('/^pre_restore_\d{8}_\d{6}_[a-f0-9]{6}\.json$/', $safeName)) {
+            abort(404);
+        }
         $relativePath = "safety_backups/user_{$user->id}/{$safeName}";
 
         if (! Storage::disk('local')->exists($relativePath)) {
