@@ -112,20 +112,20 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
+            <a href="{{ route('grades.index') }}" class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3 hover:border-indigo-300">
                 <div class="flex items-start justify-between gap-2">
                     <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
                         </svg>
                     </div>
-                    <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Fase 3</span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Aktif</span>
                 </div>
                 <div>
                     <h3 class="text-sm font-semibold text-slate-900">Input Nilai</h3>
                     <p class="text-xs text-slate-600 mt-1">Isi nilai siswa lewat matriks spreadsheet dengan draf otomatis.</p>
                 </div>
-            </div>
+            </a>
 
             <a href="{{ route('students.index') }}" class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3 hover:border-indigo-300">
                 <div class="flex items-start justify-between gap-2">
@@ -142,7 +142,7 @@
                 </div>
             </a>
 
-            <a href="{{ route('subjects.index') }}" class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3 hover:border-indigo-300">
+            <a href="{{ route('components.index') }}" class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3 hover:border-indigo-300">
                 <div class="flex items-start justify-between gap-2">
                     <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -152,8 +152,8 @@
                     <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Aktif</span>
                 </div>
                 <div>
-                    <h3 class="text-sm font-semibold text-slate-900">Mapel &amp; KKM</h3>
-                    <p class="text-xs text-slate-600 mt-1">Atur mata pelajaran, nilai KKM, dan mode pembulatan nilai.</p>
+                    <h3 class="text-sm font-semibold text-slate-900">Atur Bobot</h3>
+                    <p class="text-xs text-slate-600 mt-1">Konfigurasi komponen Tugas, UTS, UAS (total 100%) per kelas &amp; mapel.</p>
                 </div>
             </a>
 

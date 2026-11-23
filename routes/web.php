@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AcademicYearController;
+use App\Http\Controllers\AssessmentComponentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GradeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentImportController;
@@ -69,4 +71,11 @@ Route::middleware('auth')->group(function (): void {
     // Tong Sampah (Arsip Soft Delete)
     Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');
     Route::post('/trash/{type}/{id}/restore', [TrashController::class, 'restore'])->name('trash.restore');
+
+    // Modul Penilaian: Komponen Bobot & Matriks Input Nilai
+    Route::get('/components', [AssessmentComponentController::class, 'index'])->name('components.index');
+    Route::post('/components/batch', [AssessmentComponentController::class, 'saveBatch'])->name('components.save-batch');
+
+    Route::get('/grades', [GradeController::class, 'index'])->name('grades.index');
+    Route::post('/grades/save', [GradeController::class, 'saveScores'])->name('grades.save');
 });
