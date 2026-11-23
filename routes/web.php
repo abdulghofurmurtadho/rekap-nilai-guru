@@ -2,11 +2,14 @@
 
 use App\Http\Controllers\AcademicYearController;
 use App\Http\Controllers\AssessmentComponentController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GradeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentImportController;
 use App\Http\Controllers\SubjectController;
@@ -78,4 +81,19 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/grades', [GradeController::class, 'index'])->name('grades.index');
     Route::post('/grades/save', [GradeController::class, 'saveScores'])->name('grades.save');
+
+    // Modul Pelaporan: Export Excel/CSV & Print View (A4/F4)
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export/excel', [ReportController::class, 'exportExcel'])->name('reports.export.excel');
+    Route::get('/reports/export/csv', [ReportController::class, 'exportCsv'])->name('reports.export.csv');
+    Route::get('/reports/print', [ReportController::class, 'printView'])->name('reports.print');
+
+    // Backup & Restore Mandiri
+    Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
+    Route::get('/backups/download', [BackupController::class, 'download'])->name('backups.download');
+    Route::post('/backups/restore', [BackupController::class, 'restore'])->name('backups.restore');
+    Route::get('/backups/safety/{filename}', [BackupController::class, 'downloadSafety'])->name('backups.safety.download');
+
+    // Riwayat Aktivitas (Audit Log)
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 });

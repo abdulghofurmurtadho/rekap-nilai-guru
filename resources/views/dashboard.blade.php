@@ -157,20 +157,20 @@
                 </div>
             </a>
 
-            <div class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
+            <a href="{{ route('reports.index') }}" class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3 hover:border-indigo-300">
                 <div class="flex items-start justify-between gap-2">
                     <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
                         </svg>
                     </div>
-                    <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Fase 4</span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Aktif</span>
                 </div>
                 <div>
                     <h3 class="text-sm font-semibold text-slate-900">Export Rekap</h3>
                     <p class="text-xs text-slate-600 mt-1">Unduh rekap Excel/CSV atau cetak laporan rapi siap tanda tangan.</p>
                 </div>
-            </div>
+            </a>
         </div>
     </section>
 
