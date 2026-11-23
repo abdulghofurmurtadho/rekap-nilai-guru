@@ -1,12 +1,49 @@
-// Vanilla JS ringan untuk navigasi responsif (tanpa framework berat)
+// Vanilla JS ringan untuk drawer sidebar mobile (tanpa library eksternal & tanpa animasi berat)
 document.addEventListener('DOMContentLoaded', () => {
-    const toggleBtn = document.getElementById('mobile-menu-toggle');
-    const mobileMenu = document.getElementById('mobile-menu');
+    const openBtn = document.getElementById('sidebar-open-btn');
+    const closeBtn = document.getElementById('sidebar-close-btn');
+    const sidebar = document.getElementById('app-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
 
-    if (toggleBtn && mobileMenu) {
-        toggleBtn.addEventListener('click', () => {
-            const isHidden = mobileMenu.classList.toggle('hidden');
-            toggleBtn.setAttribute('aria-expanded', String(!isHidden));
-        });
+    if (!sidebar) {
+        return;
     }
+
+    const openSidebar = () => {
+        sidebar.classList.remove('-translate-x-full');
+        if (backdrop) {
+            backdrop.classList.remove('hidden');
+        }
+        if (openBtn) {
+            openBtn.setAttribute('aria-expanded', 'true');
+        }
+    };
+
+    const closeSidebar = () => {
+        sidebar.classList.add('-translate-x-full');
+        if (backdrop) {
+            backdrop.classList.add('hidden');
+        }
+        if (openBtn) {
+            openBtn.setAttribute('aria-expanded', 'false');
+        }
+    };
+
+    if (openBtn) {
+        openBtn.addEventListener('click', openSidebar);
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeSidebar);
+    }
+
+    if (backdrop) {
+        backdrop.addEventListener('click', closeSidebar);
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeSidebar();
+        }
+    });
 });
