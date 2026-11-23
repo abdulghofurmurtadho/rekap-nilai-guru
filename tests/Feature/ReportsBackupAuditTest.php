@@ -78,7 +78,48 @@ class ReportsBackupAuditTest extends TestCase
         $sheet = $spreadsheet->getActiveSheet();
         $this->assertSame('REKAP NILAI SISWA', (string) $sheet->getCell('A1')->getValue());
         $this->assertSame('SMP NEGERI 1 NUSANTARA', (string) $sheet->getCell('A2')->getValue());
+
+        // 1. Verifikasi merge identitas header A4:B4..A7:B7 dan nilai di kolom C
+        $mergeCells = $sheet->getMergeCells();
+        $this->assertArrayHasKey('A4:B4', $mergeCells);
+        $this->assertArrayHasKey('A5:B5', $mergeCells);
+        $this->assertArrayHasKey('A6:B6', $mergeCells);
+        $this->assertArrayHasKey('A7:B7', $mergeCells);
+        $this->assertSame('Tahun Ajaran', (string) $sheet->getCell('A4')->getValue());
+        $this->assertStringStartsWith(': 2026/2027', (string) $sheet->getCell('C4')->getValue());
+        $this->assertStringStartsWith(': Kelas 7-A', (string) $sheet->getCell('C5')->getValue());
+
+        // 2. Verifikasi lebar kolom & header wrapText + tinggi baris 28
+        $this->assertGreaterThanOrEqual(6, $sheet->getColumnDimension('A')->getWidth());
+        $this->assertGreaterThanOrEqual(15, $sheet->getColumnDimension('B')->getWidth());
+        $this->assertGreaterThanOrEqual(28, $sheet->getColumnDimension('C')->getWidth());
+        $this->assertGreaterThanOrEqual(8, $sheet->getColumnDimension('D')->getWidth());
+        $this->assertGreaterThanOrEqual(18, $sheet->getColumnDimension('E')->getWidth());
+        $this->assertGreaterThanOrEqual(15, $sheet->getColumnDimension('H')->getWidth());
+        $this->assertGreaterThanOrEqual(18, $sheet->getColumnDimension('I')->getWidth());
+        $this->assertTrue($sheet->getStyle('E9')->getAlignment()->getWrapText());
+        $this->assertSame(28.0, (float) $sheet->getRowDimension(9)->getRowHeight());
+
+        // 3. Verifikasi alignment isi tabel (center untuk No/NIS/L-P/Nilai/Status, left+indent untuk Nama)
         $this->assertSame('00101', (string) $sheet->getCell('B10')->getValue());
+        $this->assertSame('center', $sheet->getStyle('A10')->getAlignment()->getHorizontal());
+        $this->assertSame('center', $sheet->getStyle('B10')->getAlignment()->getHorizontal());
+        $this->assertSame('left', $sheet->getStyle('C10')->getAlignment()->getHorizontal());
+        $this->assertSame(1, $sheet->getStyle('C10')->getAlignment()->getIndent());
+        $this->assertSame('center', $sheet->getStyle('I10')->getAlignment()->getHorizontal());
+
+        // 4. Verifikasi Persentase Ketuntasan bertipe numerik dengan format 0.0% (baris 23 untuk 5 siswa)
+        $percentCell = $sheet->getCell('C23');
+        $this->assertSame('Persentase Ketuntasan', (string) $sheet->getCell('A23')->getValue());
+        $this->assertSame('n', $percentCell->getDataType());
+        $this->assertEqualsWithDelta(0.5, (float) $percentCell->getValue(), 0.001);
+        $this->assertSame('0.0%', $sheet->getStyle('C23')->getNumberFormat()->getFormatCode());
+
+        // 5. Verifikasi blok tanda tangan kiri (A:C) dan kanan (H:I) sejajar batas tabel
+        $this->assertArrayHasKey('A26:C26', $mergeCells);
+        $this->assertArrayHasKey('A27:C27', $mergeCells);
+        $this->assertArrayHasKey('H27:I27', $mergeCells);
+        $this->assertArrayHasKey('H31:I31', $mergeCells);
         @unlink($tmpFile);
 
         // Export CSV (.csv)

@@ -15,6 +15,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\Font;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class GradeExportService
@@ -134,15 +135,30 @@ class GradeExportService
         ]);
 
         $yearText = $academicYear ? "{$academicYear->year_label} ({$academicYear->semester})" : '-';
-        $sheet->setCellValue('A4', 'Tahun Ajaran');
-        $sheet->setCellValue('B4', ': '.$yearText);
-        $sheet->setCellValue('A5', 'Kelas');
-        $sheet->setCellValue('B5', ': '.$classroom->name);
-        $sheet->setCellValue('A6', 'Mata Pelajaran');
-        $sheet->setCellValue('B6', ': '.$subject->name.' (KKM: '.number_format((float) $subject->kkm, 2).')');
-        $sheet->setCellValue('A7', 'Guru Pengampu');
-        $sheet->setCellValue('B7', ': '.$user->name.($user->nip_nuptk ? " (NIP: {$user->nip_nuptk})" : ''));
-        $sheet->getStyle('A4:A7')->getFont()->setBold(true);
+        $metaRows = [
+            4 => ['Tahun Ajaran', ': '.$yearText],
+            5 => ['Kelas', ': '.$classroom->name],
+            6 => ['Mata Pelajaran', ': '.$subject->name.' (KKM: '.number_format((float) $subject->kkm, 2).')'],
+            7 => ['Guru Pengampu', ': '.$user->name.($user->nip_nuptk ? " (NIP: {$user->nip_nuptk})" : '')],
+        ];
+
+        foreach ($metaRows as $rowIdx => [$label, $value]) {
+            $sheet->mergeCells("A{$rowIdx}:B{$rowIdx}");
+            $sheet->setCellValue("A{$rowIdx}", $label);
+            $sheet->getStyle("A{$rowIdx}:B{$rowIdx}")->applyFromArray([
+                'font' => ['bold' => true],
+                'alignment' => [
+                    'horizontal' => Alignment::HORIZONTAL_LEFT,
+                    'vertical' => Alignment::VERTICAL_CENTER,
+                ],
+            ]);
+
+            $sheet->mergeCells("C{$rowIdx}:{$lastColLetter}{$rowIdx}");
+            $sheet->setCellValue("C{$rowIdx}", $value);
+            $sheet->getStyle("C{$rowIdx}:{$lastColLetter}{$rowIdx}")->getAlignment()
+                ->setHorizontal(Alignment::HORIZONTAL_LEFT)
+                ->setVertical(Alignment::VERTICAL_CENTER);
+        }
 
         // Header Tabel (Baris 9)
         $headerRow = 9;
@@ -157,7 +173,9 @@ class GradeExportService
             $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$headerRow, $label);
         }
 
+        $finalColIndex = $colIdx;
         $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$headerRow, 'Nilai Akhir');
+        $statusColIndex = $colIdx;
         $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$headerRow, 'Status KKM');
 
         $sheet->getStyle("A{$headerRow}:{$lastColLetter}{$headerRow}")->applyFromArray([
@@ -169,24 +187,31 @@ class GradeExportService
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_CENTER,
                 'vertical' => Alignment::VERTICAL_CENTER,
+                'wrapText' => true,
             ],
         ]);
-        $sheet->getRowDimension($headerRow)->setRowHeight(24);
+        $sheet->getRowDimension($headerRow)->setRowHeight(28);
 
         // Baris Data Siswa
         $currentRow = $headerRow + 1;
         $decimals = $this->decimalsForMode((string) $subject->rounding_mode);
+        $maxCodeLen = 10;
+        $maxNameLen = 20;
 
         foreach ($students as $index => $student) {
             $colIdx = 1;
             $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$currentRow, $index + 1);
             // Force NIS sebagai STRING agar leading zero tidak hilang
+            $codeStr = (string) $student->student_code;
+            $maxCodeLen = max($maxCodeLen, mb_strlen($codeStr));
             $sheet->setCellValueExplicit(
                 Coordinate::stringFromColumnIndex($colIdx++).$currentRow,
-                (string) $student->student_code,
+                $codeStr,
                 DataType::TYPE_STRING
             );
-            $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$currentRow, $student->full_name);
+            $nameStr = (string) $student->full_name;
+            $maxNameLen = max($maxNameLen, mb_strlen($nameStr));
+            $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$currentRow, $nameStr);
             $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$currentRow, $student->gender ?: '-');
 
             foreach ($components as $comp) {
@@ -212,6 +237,7 @@ class GradeExportService
             $statusLabel = str_replace('_', ' ', $summary['status']);
             $sheet->setCellValue($statusCoord, $statusLabel);
 
+            $sheet->getRowDimension($currentRow)->setRowHeight(20);
             $currentRow++;
         }
 
@@ -225,51 +251,100 @@ class GradeExportService
             ],
         ]);
 
+        // Perataan isi tabel: center untuk No, NIS, L/P, nilai komponen, Nilai Akhir, Status KKM; left + indent untuk Nama Siswa
+        if ($lastDataRow > $headerRow) {
+            $firstDataRow = $headerRow + 1;
+            $sheet->getStyle("A{$firstDataRow}:{$lastColLetter}{$lastDataRow}")->getAlignment()
+                ->setVertical(Alignment::VERTICAL_CENTER)
+                ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            $sheet->getStyle("C{$firstDataRow}:C{$lastDataRow}")->getAlignment()
+                ->setHorizontal(Alignment::HORIZONTAL_LEFT)
+                ->setVertical(Alignment::VERTICAL_CENTER)
+                ->setIndent(1);
+        }
+
         // Ringkasan Statistik Kelas
         $statStartRow = $lastDataRow + 2;
+        $sheet->mergeCells("A{$statStartRow}:C{$statStartRow}");
         $sheet->setCellValue("A{$statStartRow}", 'RINGKASAN STATISTIK KELAS');
         $sheet->getStyle("A{$statStartRow}")->getFont()->setBold(true);
 
         $statRows = [
-            ['Rata-rata Kelas', $stats['average'] !== null ? number_format($stats['average'], 2) : '-'],
-            ['Nilai Tertinggi', $stats['highest'] !== null ? number_format($stats['highest'], 2) : '-'],
-            ['Nilai Terendah', $stats['lowest'] !== null ? number_format($stats['lowest'], 2) : '-'],
-            ['Jumlah Tuntas', $stats['tuntas_count'].' siswa'],
-            ['Jumlah Remedial', $stats['remedial_count'].' siswa'],
-            ['Belum Lengkap', $stats['incomplete_count'].' siswa'],
-            ['Persentase Ketuntasan', number_format($stats['tuntas_percentage'], 1).'%'],
+            ['Rata-rata Kelas', $stats['average'], '0.00'],
+            ['Nilai Tertinggi', $stats['highest'], '0.00'],
+            ['Nilai Terendah', $stats['lowest'], '0.00'],
+            ['Jumlah Tuntas', $stats['tuntas_count'], '0" siswa"'],
+            ['Jumlah Remedial', $stats['remedial_count'], '0" siswa"'],
+            ['Belum Lengkap', $stats['incomplete_count'], '0" siswa"'],
+            ['Persentase Ketuntasan', $stats['tuntas_percentage'] / 100.0, '0.0%'],
         ];
 
         $r = $statStartRow + 1;
-        foreach ($statRows as [$label, $val]) {
+        foreach ($statRows as [$label, $val, $numFormat]) {
+            $sheet->mergeCells("A{$r}:B{$r}");
             $sheet->setCellValue("A{$r}", $label);
-            $sheet->setCellValue("C{$r}", $val);
+            $sheet->getStyle("A{$r}:B{$r}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+
+            if ($val === null) {
+                $sheet->setCellValue("C{$r}", '-');
+            } else {
+                $sheet->setCellValueExplicit("C{$r}", $val, DataType::TYPE_NUMERIC);
+                $sheet->getStyle("C{$r}")->getNumberFormat()->setFormatCode($numFormat);
+            }
+            $sheet->getStyle("C{$r}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
             $r++;
         }
 
-        // Blok Tanda Tangan
+        // Blok Tanda Tangan (Kiri: merge A:C; Kanan: merge 2 kolom paling kanan tabel)
         $signRow = $r + 2;
-        $rightCol = Coordinate::stringFromColumnIndex(max(4, $totalCols - 1));
-        $sheet->setCellValue("A{$signRow}", 'Mengetahui,');
-        $sheet->setCellValue("A".($signRow + 1), 'Kepala Sekolah');
-        $sheet->setCellValue("A".($signRow + 5), $user->principal_name ?: '(Nama Kepala Sekolah)');
-        $sheet->setCellValue("A".($signRow + 6), 'NIP. '.($user->principal_nip ?: '-'));
+        $rightStartCol = Coordinate::stringFromColumnIndex(max(4, $totalCols - 1));
+        $rightEndCol = $lastColLetter;
 
-        $sheet->setCellValue("{$rightCol}".($signRow + 1), 'Guru Mata Pelajaran');
-        $sheet->setCellValue("{$rightCol}".($signRow + 5), $user->name);
-        $sheet->setCellValue("{$rightCol}".($signRow + 6), 'NIP. '.($user->nip_nuptk ?: '-'));
+        $leftSignLines = [
+            $signRow => ['Mengetahui,', false],
+            $signRow + 1 => ['Kepala Sekolah', false],
+            $signRow + 5 => [$user->principal_name ?: '(Nama Kepala Sekolah)', true],
+            $signRow + 6 => ['NIP. '.($user->principal_nip ?: '-'), false],
+        ];
 
-        $sheet->getStyle("A".($signRow + 5))->getFont()->setBold(true);
-        $sheet->getStyle("{$rightCol}".($signRow + 5))->getFont()->setBold(true);
-
-        // Lebar kolom otomatis & rapi
-        $sheet->getColumnDimension('A')->setWidth(8);
-        $sheet->getColumnDimension('B')->setWidth(16);
-        $sheet->getColumnDimension('C')->setWidth(28);
-        $sheet->getColumnDimension('D')->setWidth(8);
-        for ($i = 5; $i <= $totalCols; $i++) {
-            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($i))->setWidth(16);
+        foreach ($leftSignLines as $rowLine => [$text, $isName]) {
+            $sheet->mergeCells("A{$rowLine}:C{$rowLine}");
+            $sheet->setCellValue("A{$rowLine}", $text);
+            $sheet->getStyle("A{$rowLine}:C{$rowLine}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            if ($isName) {
+                $sheet->getStyle("A{$rowLine}")->getFont()->setBold(true)->setUnderline(Font::UNDERLINE_SINGLE);
+            }
         }
+
+        $rightSignLines = [
+            $signRow + 1 => ['Guru Mata Pelajaran', false],
+            $signRow + 5 => [$user->name, true],
+            $signRow + 6 => ['NIP. '.($user->nip_nuptk ?: '-'), false],
+        ];
+
+        foreach ($rightSignLines as $rowLine => [$text, $isName]) {
+            $sheet->mergeCells("{$rightStartCol}{$rowLine}:{$rightEndCol}{$rowLine}");
+            $sheet->setCellValue("{$rightStartCol}{$rowLine}", $text);
+            $sheet->getStyle("{$rightStartCol}{$rowLine}:{$rightEndCol}{$rowLine}")
+                ->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            if ($isName) {
+                $sheet->getStyle("{$rightStartCol}{$rowLine}")->getFont()->setBold(true)->setUnderline(Font::UNDERLINE_SINGLE);
+            }
+        }
+
+        // Lebar kolom proporsional dengan padding ekstra agar tidak terpotong / meluber
+        $sheet->getColumnDimension('A')->setWidth(6);
+        $sheet->getColumnDimension('B')->setWidth(max(15, $maxCodeLen + 4));
+        $sheet->getColumnDimension('C')->setWidth(max(28, $maxNameLen + 4));
+        $sheet->getColumnDimension('D')->setWidth(8);
+
+        for ($i = 5; $i < $finalColIndex; $i++) {
+            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($i))->setWidth(18);
+        }
+
+        $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($finalColIndex))->setWidth(15);
+        $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($statusColIndex))->setWidth(18);
 
         $writer = new Xlsx($spreadsheet);
         ob_start();
