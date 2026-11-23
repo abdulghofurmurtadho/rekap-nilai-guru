@@ -127,35 +127,35 @@
                 </div>
             </div>
 
-            <div class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
+            <a href="{{ route('students.index') }}" class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3 hover:border-indigo-300">
                 <div class="flex items-start justify-between gap-2">
                     <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
                         </svg>
                     </div>
-                    <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Fase 2</span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Aktif</span>
                 </div>
                 <div>
                     <h3 class="text-sm font-semibold text-slate-900">Kelola Siswa</h3>
                     <p class="text-xs text-slate-600 mt-1">Tambah data kelas &amp; siswa secara manual atau import Excel.</p>
                 </div>
-            </div>
+            </a>
 
-            <div class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
+            <a href="{{ route('subjects.index') }}" class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3 hover:border-indigo-300">
                 <div class="flex items-start justify-between gap-2">
                     <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
                         </svg>
                     </div>
-                    <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Fase 2</span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Aktif</span>
                 </div>
                 <div>
-                    <h3 class="text-sm font-semibold text-slate-900">Atur Bobot</h3>
-                    <p class="text-xs text-slate-600 mt-1">Konfigurasi komponen Tugas, UTS, UAS (total 100%) &amp; KKM.</p>
+                    <h3 class="text-sm font-semibold text-slate-900">Mapel &amp; KKM</h3>
+                    <p class="text-xs text-slate-600 mt-1">Atur mata pelajaran, nilai KKM, dan mode pembulatan nilai.</p>
                 </div>
-            </div>
+            </a>
 
             <div class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
                 <div class="flex items-start justify-between gap-2">
