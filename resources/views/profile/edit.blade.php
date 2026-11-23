@@ -1,0 +1,206 @@
+@extends('layouts.app')
+
+@section('title', 'Pengaturan Profil Guru & Sekolah')
+
+@section('content')
+    <div class="mb-6">
+        <h1 class="text-xl font-bold text-slate-900">Pengaturan Profil Guru &amp; Sekolah</h1>
+        <p class="text-sm text-slate-600 mt-1">
+            Informasi ini digunakan sebagai identitas akun serta kop header &amp; tanda tangan pada laporan rekap nilai.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section class="lg:col-span-2 rounded-lg border border-slate-200 bg-white p-5">
+            <h2 class="text-base font-semibold text-slate-900 mb-4">Data Guru &amp; Sekolah</h2>
+
+            @if (session('status'))
+                <div class="mb-4 rounded border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            @if ($errors->hasAny(['name', 'email', 'nip_nuptk', 'school_name', 'principal_name', 'principal_nip']))
+                <div class="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">
+                    <ul class="list-disc pl-5 space-y-1">
+                        @foreach (['name', 'email', 'nip_nuptk', 'school_name', 'principal_name', 'principal_nip'] as $field)
+                            @foreach ($errors->get($field) as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('profile.update') }}" class="space-y-4">
+                @csrf
+                @method('PUT')
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-slate-700 mb-1">
+                            Nama Lengkap Guru <span class="text-red-600">*</span>
+                        </label>
+                        <input id="name"
+                               name="name"
+                               type="text"
+                               value="{{ old('name', $user->name) }}"
+                               required
+                               maxlength="150"
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-slate-700 mb-1">
+                            Email <span class="text-red-600">*</span>
+                        </label>
+                        <input id="email"
+                               name="email"
+                               type="email"
+                               value="{{ old('email', $user->email) }}"
+                               required
+                               maxlength="150"
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="nip_nuptk" class="block text-sm font-medium text-slate-700 mb-1">
+                            NIP / NUPTK Guru
+                        </label>
+                        <input id="nip_nuptk"
+                               name="nip_nuptk"
+                               type="text"
+                               value="{{ old('nip_nuptk', $user->nip_nuptk) }}"
+                               maxlength="50"
+                               placeholder="Contoh: 198504122010011005"
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label for="school_name" class="block text-sm font-medium text-slate-700 mb-1">
+                            Nama Sekolah
+                        </label>
+                        <input id="school_name"
+                               name="school_name"
+                               type="text"
+                               value="{{ old('school_name', $user->school_name) }}"
+                               maxlength="150"
+                               placeholder="Contoh: SMP Negeri 1 Nusantara"
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none">
+                    </div>
+                </div>
+
+                <hr class="border-slate-200 my-2">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="principal_name" class="block text-sm font-medium text-slate-700 mb-1">
+                            Nama Kepala Sekolah
+                        </label>
+                        <input id="principal_name"
+                               name="principal_name"
+                               type="text"
+                               value="{{ old('principal_name', $user->principal_name) }}"
+                               maxlength="150"
+                               placeholder="Contoh: Drs. Hendra Wijaya, M.Pd."
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label for="principal_nip" class="block text-sm font-medium text-slate-700 mb-1">
+                            NIP Kepala Sekolah
+                        </label>
+                        <input id="principal_nip"
+                               name="principal_nip"
+                               type="text"
+                               value="{{ old('principal_nip', $user->principal_nip) }}"
+                               maxlength="50"
+                               placeholder="Contoh: 197208171998021002"
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit"
+                            class="rounded bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 cursor-pointer">
+                        Simpan Perubahan Profil
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="rounded-lg border border-slate-200 bg-white p-5">
+            <h2 class="text-base font-semibold text-slate-900 mb-4">Ganti Kata Sandi</h2>
+
+            @if (session('password_status'))
+                <div class="mb-4 rounded border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
+                    {{ session('password_status') }}
+                </div>
+            @endif
+
+            @if ($errors->hasAny(['current_password', 'password']))
+                <div class="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">
+                    <ul class="list-disc pl-5 space-y-1">
+                        @foreach (['current_password', 'password'] as $field)
+                            @foreach ($errors->get($field) as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('profile.password.update') }}" class="space-y-4">
+                @csrf
+                @method('PUT')
+
+                <div>
+                    <label for="current_password" class="block text-sm font-medium text-slate-700 mb-1">
+                        Kata Sandi Saat Ini
+                    </label>
+                    <input id="current_password"
+                           name="current_password"
+                           type="password"
+                           required
+                           autocomplete="current-password"
+                           class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium text-slate-700 mb-1">
+                        Kata Sandi Baru
+                    </label>
+                    <input id="password"
+                           name="password"
+                           type="password"
+                           required
+                           minlength="8"
+                           autocomplete="new-password"
+                           class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="password_confirmation" class="block text-sm font-medium text-slate-700 mb-1">
+                        Konfirmasi Kata Sandi Baru
+                    </label>
+                    <input id="password_confirmation"
+                           name="password_confirmation"
+                           type="password"
+                           required
+                           minlength="8"
+                           autocomplete="new-password"
+                           class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none">
+                </div>
+
+                <div class="pt-1">
+                    <button type="submit"
+                            class="w-full rounded bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900 cursor-pointer">
+                        Perbarui Kata Sandi
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+@endsection
