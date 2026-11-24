@@ -26,8 +26,8 @@
 
     <div class="space-y-6">
         {{-- Siswa Terhapus --}}
-        <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
-            <div class="px-5 py-3.5 bg-sky-50/70 border-b border-sky-100 flex items-center justify-between">
+        <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest overflow-hidden shadow-sm">
+            <div class="px-5 py-3.5 bg-surface-container-low border-b border-surface-container flex items-center justify-between">
                 <h2 class="text-sm font-semibold text-slate-900">Siswa Terhapus ({{ $trashedStudents->count() }})</h2>
             </div>
             <div class="overflow-x-auto">
@@ -68,8 +68,8 @@
         </section>
 
         {{-- Kelas Terhapus --}}
-        <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
-            <div class="px-5 py-3.5 bg-sky-50/70 border-b border-sky-100">
+        <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest overflow-hidden shadow-sm">
+            <div class="px-5 py-3.5 bg-surface-container-low border-b border-surface-container">
                 <h2 class="text-sm font-semibold text-slate-900">Kelas Terhapus ({{ $trashedClasses->count() }})</h2>
             </div>
             <div class="overflow-x-auto">
@@ -110,8 +110,8 @@
         </section>
 
         {{-- Mata Pelajaran Terhapus --}}
-        <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
-            <div class="px-5 py-3.5 bg-sky-50/70 border-b border-sky-100">
+        <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest overflow-hidden shadow-sm">
+            <div class="px-5 py-3.5 bg-surface-container-low border-b border-surface-container">
                 <h2 class="text-sm font-semibold text-slate-900">Mata Pelajaran Terhapus ({{ $trashedSubjects->count() }})</h2>
             </div>
             <div class="overflow-x-auto">
@@ -151,8 +151,8 @@
 
         {{-- Tahun Ajaran Terhapus --}}
         @if ($trashedAcademicYears->isNotEmpty())
-            <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
-                <div class="px-5 py-3.5 bg-sky-50/70 border-b border-sky-100">
+            <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest overflow-hidden shadow-sm">
+                <div class="px-5 py-3.5 bg-surface-container-low border-b border-surface-container">
                     <h2 class="text-sm font-semibold text-slate-900">Tahun Ajaran Terhapus ({{ $trashedAcademicYears->count() }})</h2>
                 </div>
                 <div class="overflow-x-auto">

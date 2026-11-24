@@ -12,7 +12,7 @@
         @if ($selectedClass && $selectedSubject)
             <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                 <a href="{{ route('reports.index', ['academic_year_id' => $selectedClass->academic_year_id, 'class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id]) }}"
-                   class="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-100">
+                   class="inline-flex items-center gap-1.5 rounded-lg border border-surface-container bg-surface-container-low px-3 py-2 text-xs font-semibold text-primary hover:bg-surface-container">
                     <span>Deskripsi Rapor &amp; Export</span>
                 </a>
                 <a href="{{ route('components.index', ['class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id]) }}"
@@ -51,12 +51,12 @@
     </div>
 
     {{-- Filter Tahun Ajaran, Kelas, Mata Pelajaran --}}
-    <section class="mb-5 rounded-xl border border-sky-100 bg-white p-4 shadow-xs">
+    <section class="mb-5 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 shadow-sm">
         <form method="GET" action="{{ route('grades.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div class="sm:col-span-3">
                 <label for="academic_year_id" class="block text-xs font-medium text-slate-700 mb-1">Tahun Ajaran</label>
                 <select id="academic_year_id" name="academic_year_id" data-autosubmit
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                     @foreach ($academicYears as $year)
                         <option value="{{ $year->id }}" @selected((string) $selectedYearId === (string) $year->id)>
                             {{ $year->year_label }} ({{ $year->semester }}) {{ $year->is_active ? '— Aktif' : '' }}
@@ -68,7 +68,7 @@
             <div class="sm:col-span-3">
                 <label for="class_id" class="block text-xs font-medium text-slate-700 mb-1">Kelas</label>
                 <select id="class_id" name="class_id" data-autosubmit
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                     @forelse ($classes as $class)
                         <option value="{{ $class->id }}" @selected($selectedClass?->id === $class->id)>{{ $class->name }}</option>
                     @empty
@@ -80,7 +80,7 @@
             <div class="sm:col-span-4">
                 <label for="subject_id" class="block text-xs font-medium text-slate-700 mb-1">Mata Pelajaran</label>
                 <select id="subject_id" name="subject_id" data-autosubmit
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                     @forelse ($subjects as $subject)
                         <option value="{{ $subject->id }}" @selected($selectedSubject?->id === $subject->id)>
                             {{ $subject->name }} (KKM {{ number_format((float) $subject->kkm, 2) }})
@@ -119,19 +119,19 @@
 
         {{-- Ringkasan Statistik Kelas --}}
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
-            <div class="rounded-xl border border-sky-100 bg-white p-3.5 shadow-xs">
+            <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-3.5 shadow-sm">
                 <div class="text-[11px] font-medium uppercase text-slate-500">Rata-rata Kelas</div>
                 <div id="stat-average" class="mt-1 text-xl font-bold text-slate-900">
                     {{ $stats['average'] !== null ? number_format($stats['average'], 2) : '-' }}
                 </div>
             </div>
-            <div class="rounded-xl border border-sky-100 bg-white p-3.5 shadow-xs">
+            <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-3.5 shadow-sm">
                 <div class="text-[11px] font-medium uppercase text-slate-500">Nilai Tertinggi</div>
-                <div id="stat-highest" class="mt-1 text-xl font-bold text-sky-700">
+                <div id="stat-highest" class="mt-1 text-xl font-bold text-primary">
                     {{ $stats['highest'] !== null ? number_format($stats['highest'], 2) : '-' }}
                 </div>
             </div>
-            <div class="rounded-xl border border-sky-100 bg-white p-3.5 shadow-xs">
+            <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-3.5 shadow-sm">
                 <div class="text-[11px] font-medium uppercase text-slate-500">Nilai Terendah</div>
                 <div id="stat-lowest" class="mt-1 text-xl font-bold text-slate-700">
                     {{ $stats['lowest'] !== null ? number_format($stats['lowest'], 2) : '-' }}
@@ -158,7 +158,7 @@
                     ];
                 @endphp
                 <a href="{{ route('grades.index', array_merge($baseQuery, ['status' => 'all'])) }}"
-                   class="px-3 py-1.5 rounded-lg text-xs font-semibold border {{ $statusFilter === 'all' ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50' }}">
+                   class="px-3 py-1.5 rounded-lg text-xs font-semibold border {{ $statusFilter === 'all' ? 'bg-primary-container text-on-primary border-primary-container' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50' }}">
                     Semua Siswa ({{ $stats['total_students'] }})
                 </a>
                 <a href="{{ route('grades.index', array_merge($baseQuery, ['status' => 'remedial'])) }}"
@@ -179,27 +179,27 @@
                 <button type="button"
                         id="save-scores-btn"
                         @disabled(! $weightValid || $students->isEmpty())
-                        class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed cursor-pointer">
+                        class="rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed cursor-pointer">
                     Simpan Semua Nilai
                 </button>
             </div>
         </div>
 
         {{-- Bar Isi Nilai Massal (tersembunyi sampai tombol "Isi Kosong" diklik) --}}
-        <div id="bulk-fill-bar" class="hidden mb-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2 text-sm text-sky-950">
+        <div id="bulk-fill-bar" class="hidden mb-3 rounded-xl border border-surface-container bg-surface-container-low px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-sm text-on-surface">
                 <span class="font-semibold">Isi Nilai Massal:</span>
-                <span id="bulk-fill-label" class="text-sky-800"></span>
+                <span id="bulk-fill-label" class="text-primary"></span>
                 <input type="number"
                        id="bulk-fill-input"
                        min="0"
                        max="100"
                        step="0.01"
                        placeholder="0 - 100"
-                       class="w-24 rounded-lg border border-sky-300 bg-white px-2.5 py-1 text-sm font-mono focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                       class="w-24 rounded-lg border border-outline-variant bg-white px-2.5 py-1 text-sm font-mono focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                 <button type="button"
                         id="bulk-fill-apply-btn"
-                        class="rounded-lg bg-sky-500 px-3 py-1 text-xs font-semibold text-white rounded-lg shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer">
+                        class="rounded-lg bg-primary-container px-3 py-1 text-xs font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150 cursor-pointer">
                     Terapkan ke Sel Kosong
                 </button>
             </div>
@@ -211,10 +211,10 @@
         </div>
 
         {{-- Matriks Tabel Spreadsheet --}}
-        <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
+        <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest overflow-hidden shadow-sm">
             <div class="overflow-x-auto">
                 <table id="spreadsheet-table" class="w-full text-sm text-left border-collapse">
-                    <thead class="bg-sky-100 border-b border-sky-200 text-xs font-bold uppercase text-sky-900">
+                    <thead class="bg-surface-container border-b border-outline-variant/40 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                         <tr>
                             <th class="px-3 py-3 border-r border-slate-200 w-10 text-center">No</th>
                             <th class="px-3 py-3 border-r border-slate-200 w-28">NIS</th>
@@ -222,19 +222,19 @@
                             @foreach ($components as $comp)
                                 <th class="px-2 py-2.5 border-r border-slate-200 text-center min-w-28">
                                     <div>{{ $comp->name }}</div>
-                                    <div class="text-[11px] font-normal text-sky-700">({{ number_format((float) $comp->weight_percentage, 0) }}%)</div>
+                                    <div class="text-[11px] font-normal text-primary">({{ number_format((float) $comp->weight_percentage, 0) }}%)</div>
                                     @if ($weightValid && $students->isNotEmpty())
                                         <button type="button"
                                                 data-bulk-fill-btn="{{ $comp->id }}"
                                                 data-component-name="{{ $comp->name }}"
-                                                class="mt-1 inline-block rounded border border-sky-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold normal-case text-sky-700 hover:bg-sky-50 cursor-pointer">
+                                                class="mt-1 inline-block rounded border border-outline-variant/60 bg-white px-1.5 py-0.5 text-[10px] font-semibold normal-case text-primary hover:bg-surface-container-low cursor-pointer">
                                             Isi Kosong
                                         </button>
                                     @endif
                                 </th>
                             @endforeach
-                            <th class="px-3 py-3 border-r border-slate-200 text-center w-28 bg-sky-100/70">Nilai Akhir</th>
-                            <th class="px-3 py-3 text-center w-44 bg-sky-100/70">Status KKM &amp; Remedial</th>
+                            <th class="px-3 py-3 border-r border-slate-200 text-center w-28 bg-surface-container-highest/60">Nilai Akhir</th>
+                            <th class="px-3 py-3 text-center w-44 bg-surface-container-highest/60">Status KKM &amp; Remedial</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
@@ -251,7 +251,7 @@
                                 $decimals = $selectedSubject->rounding_mode === 'nearest_int' ? 0 : ($selectedSubject->rounding_mode === 'decimal_1' ? 1 : 2);
                                 $needsRemedialOption = $summary['original_score'] !== null && (float) $summary['original_score'] < (float) $selectedSubject->kkm;
                             @endphp
-                            <tr data-student-id="{{ $student->id }}" class="even:bg-sky-50/35 hover:bg-sky-50/80 transition-colors duration-100">
+                            <tr data-student-id="{{ $student->id }}" class="even:bg-surface-container-low/40 hover:bg-surface-container-low transition-colors">
                                 <td class="px-3 py-2 border-r border-slate-200 text-center text-xs text-slate-500">{{ $rowIdx + 1 }}</td>
                                 <td class="px-3 py-2 border-r border-slate-200 font-mono text-xs text-slate-700">{{ $student->student_code }}</td>
                                 <td class="px-3 py-2 border-r border-slate-200 font-medium text-slate-900">{{ $student->full_name }}</td>
@@ -271,7 +271,7 @@
                                                placeholder="-"
                                                @disabled(! $weightValid)
                                                aria-label="Nilai {{ $comp->name }} untuk {{ $student->full_name }}"
-                                               class="score-cell w-full h-11 px-2 text-center font-mono text-[15px] bg-transparent focus:bg-sky-50 focus:ring-2 focus:ring-inset focus:ring-sky-400 focus:outline-none disabled:bg-slate-100 disabled:text-slate-400">
+                                               class="score-cell w-full h-11 px-2 text-center font-mono text-[15px] bg-transparent focus:bg-surface-container-lowest focus:ring-2 focus:ring-inset focus:ring-primary focus:outline-none disabled:bg-slate-100 disabled:text-slate-400">
                                     </td>
                                 @endforeach
 
@@ -290,9 +290,9 @@
                                         @if (! empty($summary['is_remedial_passed']))
                                             <span class="inline-flex rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-800">TUNTAS (REMEDIAL)</span>
                                         @elseif ($summary['status'] === 'TUNTAS')
-                                            <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">TUNTAS</span>
+                                            <span class="inline-flex rounded-full bg-tertiary-fixed px-2.5 py-0.5 text-xs font-semibold text-on-tertiary-fixed">TUNTAS</span>
                                         @elseif ($summary['status'] === 'REMEDIAL')
-                                            <span class="inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">REMEDIAL</span>
+                                            <span class="inline-flex rounded-full bg-error-container px-2.5 py-0.5 text-xs font-semibold text-on-error-container">REMEDIAL</span>
                                         @else
                                             <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">BELUM LENGKAP</span>
                                         @endif
@@ -300,7 +300,7 @@
 
                                     @if ($needsRemedialOption)
                                         <details class="mt-1.5 text-left inline-block">
-                                            <summary class="list-none text-[11px] font-semibold text-sky-700 hover:underline cursor-pointer text-center">
+                                            <summary class="list-none text-[11px] font-semibold text-primary hover:underline cursor-pointer text-center">
                                                 {{ $summary['remedial_score'] !== null ? 'Ubah Remedial' : '+ Input Remedial' }}
                                             </summary>
                                             <form method="POST" action="{{ route('grades.remedial.save') }}" class="mt-2 p-2.5 rounded-lg border border-slate-200 bg-white shadow-xs w-52 space-y-2">
@@ -325,7 +325,7 @@
                                                         <option value="highest" @selected(($summary['remedial_rule'] ?? '') === 'highest')>Ambil Nilai Tertinggi</option>
                                                     </select>
                                                 </div>
-                                                <button type="submit" class="w-full rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white rounded-lg shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer">
+                                                <button type="submit" class="w-full rounded bg-primary-container px-2.5 py-1 text-xs font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150 cursor-pointer">
                                                     Simpan Remedial
                                                 </button>
                                             </form>
@@ -561,10 +561,10 @@
 
                     const renderStatusBadge = (status) => {
                         if (status === 'TUNTAS') {
-                            return '<span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">TUNTAS</span>';
+                            return '<span class="inline-flex rounded-full bg-tertiary-fixed px-2.5 py-0.5 text-xs font-semibold text-on-tertiary-fixed">TUNTAS</span>';
                         }
                         if (status === 'REMEDIAL') {
-                            return '<span class="inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">REMEDIAL</span>';
+                            return '<span class="inline-flex rounded-full bg-error-container px-2.5 py-0.5 text-xs font-semibold text-on-error-container">REMEDIAL</span>';
                         }
                         return '<span class="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">BELUM LENGKAP</span>';
                     };

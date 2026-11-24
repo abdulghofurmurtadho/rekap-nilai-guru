@@ -11,7 +11,7 @@
 
         @if ($selectedClass && $selectedSubject)
             <a href="{{ route('grades.index', ['academic_year_id' => $selectedClass->academic_year_id, 'class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id]) }}"
-               class="inline-flex items-center gap-2 self-start sm:self-auto rounded-lg bg-sky-500 px-3.5 py-2 text-sm font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150">
+               class="inline-flex items-center gap-2 self-start sm:self-auto rounded-lg bg-primary-container px-3.5 py-2 text-sm font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150">
                 <span>Buka Input Nilai</span>
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -37,7 +37,7 @@
     @endif
 
     {{-- Filter Kelas + Mata Pelajaran --}}
-    <section class="mb-6 rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
+    <section class="mb-6 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm">
         @if ($classes->isEmpty() || $subjects->isEmpty())
             <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                 Pastikan Anda sudah memiliki minimal 1 <a href="{{ route('classes.index') }}" class="font-semibold underline">Kelas</a> dan 1 <a href="{{ route('subjects.index') }}" class="font-semibold underline">Mata Pelajaran</a> terlebih dahulu.
@@ -47,7 +47,7 @@
                 <div class="sm:col-span-5">
                     <label for="class_id" class="block text-xs font-medium text-slate-700 mb-1">Pilih Kelas</label>
                     <select id="class_id" name="class_id" data-autosubmit
-                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                         @foreach ($classes as $class)
                             <option value="{{ $class->id }}" @selected($selectedClass?->id === $class->id)>
                                 {{ $class->name }} @if ($class->academicYear) ({{ $class->academicYear->year_label }} {{ $class->academicYear->semester }}) @endif
@@ -59,7 +59,7 @@
                 <div class="sm:col-span-5">
                     <label for="subject_id" class="block text-xs font-medium text-slate-700 mb-1">Pilih Mata Pelajaran</label>
                     <select id="subject_id" name="subject_id" data-autosubmit
-                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                         @foreach ($subjects as $subject)
                             <option value="{{ $subject->id }}" @selected($selectedSubject?->id === $subject->id)>
                                 {{ $subject->name }} (KKM: {{ number_format((float) $subject->kkm, 2) }})
@@ -80,7 +80,7 @@
     @if ($selectedClass && $selectedSubject)
         {{-- Fitur 3: Salin Pengaturan Bobot dari Kelas Lain --}}
         @if ($copySources->isNotEmpty())
-            <section class="mb-5 rounded-xl border border-sky-200 bg-sky-50/60 p-4">
+            <section class="mb-5 rounded-xl border border-surface-container bg-surface-container-low p-4">
                 <form method="POST"
                       action="{{ route('components.copy') }}"
                       data-confirm="Salin komponen dan bobot dari kelas sumber? Komponen saat ini pada {{ $selectedClass->name }} — {{ $selectedSubject->name }} akan diganti (komponen lama tetap aman di arsip)."
@@ -89,11 +89,11 @@
                     <input type="hidden" name="target_class_id" value="{{ $selectedClass->id }}">
                     <input type="hidden" name="target_subject_id" value="{{ $selectedSubject->id }}">
                     <div class="flex-1">
-                        <label for="source_pair" class="block text-xs font-semibold text-sky-950 mb-1">
+                        <label for="source_pair" class="block text-xs font-semibold text-on-surface mb-1">
                             Salin Komponen &amp; Bobot dari Kelas Lain
                         </label>
                         <select id="source_pair" name="source_pair" required
-                                class="w-full rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                                class="w-full rounded-lg border border-outline-variant/60 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                             <option value="">-- Pilih Kelas &amp; Mapel Sumber --</option>
                             @foreach ($copySources as $src)
                                 <option value="{{ $src['class_id'] }}:{{ $src['subject_id'] }}">{{ $src['label'] }}</option>
@@ -101,14 +101,14 @@
                         </select>
                     </div>
                     <button type="submit"
-                            class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer shrink-0">
+                            class="rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150 cursor-pointer shrink-0">
                         Salin Bobot
                     </button>
                 </form>
             </section>
         @endif
 
-        <section class="rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
+        <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-4 border-b border-slate-200">
                 <div>
                     <h2 class="text-base font-semibold text-slate-900">
@@ -136,7 +136,7 @@
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-left">
-                        <thead class="bg-sky-100/80 border-b border-sky-200 text-xs font-bold uppercase text-sky-900">
+                        <thead class="bg-surface-container border-b border-outline-variant/40 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                             <tr>
                                 <th class="px-3 py-2.5 w-12">No</th>
                                 <th class="px-3 py-2.5">Nama Komponen Penilaian</th>
@@ -174,7 +174,7 @@
                                                required
                                                maxlength="100"
                                                placeholder="Contoh: Tugas Harian, Ulangan, UTS, UAS"
-                                               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                                               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                                     </td>
                                     <td class="px-3 py-2.5">
                                         <div class="relative">
@@ -185,7 +185,7 @@
                                                    min="0.01"
                                                    max="100"
                                                    required
-                                                   class="weight-input w-full rounded-lg border border-slate-300 px-3 py-1.5 pr-8 text-sm font-mono focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                                                   class="weight-input w-full rounded-lg border border-slate-300 px-3 py-1.5 pr-8 text-sm font-mono focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                                             <span class="absolute right-3 top-1.5 text-slate-400 text-sm">%</span>
                                         </div>
                                     </td>
@@ -204,13 +204,13 @@
                 <div class="mt-4 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <button type="button"
                             id="add-component-btn"
-                            class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2 text-sm font-semibold text-sky-800 hover:bg-sky-100 cursor-pointer">
+                            class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-surface-container bg-surface-container-low px-3.5 py-2 text-sm font-semibold text-primary hover:bg-surface-container cursor-pointer">
                         <span>+ Tambah Komponen</span>
                     </button>
 
                     <button type="submit"
                             id="save-components-btn"
-                            class="rounded-lg bg-sky-500 px-5 py-2 text-sm font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed cursor-pointer">
+                            class="rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed cursor-pointer">
                         Simpan Komponen &amp; Bobot (100%)
                     </button>
                 </div>
@@ -292,13 +292,13 @@
                             <input type="hidden" name="components[${idx}][id]" value="">
                             <input type="text" name="components[${idx}][name]" required maxlength="100"
                                    placeholder="Nama komponen baru"
-                                   class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                         </td>
                         <td class="px-3 py-2.5">
                             <div class="relative">
                                 <input type="number" name="components[${idx}][weight_percentage]" step="0.01" min="0.01" max="100" required
                                        placeholder="0"
-                                       class="weight-input w-full rounded-lg border border-slate-300 px-3 py-1.5 pr-8 text-sm font-mono focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                                       class="weight-input w-full rounded-lg border border-slate-300 px-3 py-1.5 pr-8 text-sm font-mono focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                                 <span class="absolute right-3 top-1.5 text-slate-400 text-sm">%</span>
                             </div>
                         </td>

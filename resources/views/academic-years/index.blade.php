@@ -27,7 +27,7 @@
     @endif
 
     {{-- Form Tambah Tahun Ajaran --}}
-    <section class="mb-6 rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
+    <section class="mb-6 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm">
         <h2 class="text-sm font-semibold text-slate-900 mb-3">Tambah Tahun Ajaran Baru</h2>
         <form method="POST" action="{{ route('academic-years.store') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             @csrf
@@ -35,13 +35,13 @@
                 <label for="year_label" class="block text-xs font-medium text-slate-700 mb-1">Tahun Ajaran <span class="text-red-600">*</span></label>
                 <input id="year_label" name="year_label" type="text" required maxlength="20"
                        value="{{ old('year_label') }}" placeholder="Contoh: 2026/2027"
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
             </div>
 
             <div class="sm:col-span-3">
                 <label for="semester" class="block text-xs font-medium text-slate-700 mb-1">Semester <span class="text-red-600">*</span></label>
                 <select id="semester" name="semester" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                     <option value="Ganjil" @selected(old('semester') === 'Ganjil')>Ganjil</option>
                     <option value="Genap" @selected(old('semester') === 'Genap')>Genap</option>
                 </select>
@@ -56,7 +56,7 @@
 
             <div class="sm:col-span-2">
                 <button type="submit"
-                        class="w-full rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer">
+                        class="w-full rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150 cursor-pointer">
                     Simpan
                 </button>
             </div>
@@ -64,10 +64,10 @@
     </section>
 
     {{-- Tabel Daftar Tahun Ajaran --}}
-    <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
+    <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-                <thead class="bg-sky-100/80 border-b border-sky-200 text-xs font-bold uppercase text-sky-900">
+                <thead class="bg-surface-container border-b border-outline-variant/40 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                     <tr>
                         <th class="px-4 py-3">Tahun Ajaran</th>
                         <th class="px-4 py-3">Semester</th>
@@ -78,7 +78,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($academicYears as $year)
-                        <tr class="even:bg-sky-50/35 hover:bg-sky-50/80 transition-colors duration-100">
+                        <tr class="even:bg-surface-container-low/40 hover:bg-surface-container-low transition-colors">
                             <td class="px-4 py-3 font-medium text-slate-900">{{ $year->year_label }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ $year->semester }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ $year->classes_count }} kelas</td>
@@ -125,7 +125,7 @@
                                                         <option value="Genap" @selected($year->semester === 'Genap')>Genap</option>
                                                     </select>
                                                 </div>
-                                                <button type="submit" class="w-full rounded bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white rounded-lg shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer">
+                                                <button type="submit" class="w-full rounded bg-primary-container px-3 py-1.5 text-xs font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150 cursor-pointer">
                                                     Simpan Perubahan
                                                 </button>
                                             </form>

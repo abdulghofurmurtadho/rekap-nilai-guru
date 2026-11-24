@@ -9,10 +9,10 @@
     </div>
 
     {{-- Filter & Pencarian --}}
-    <section class="mb-5 rounded-xl border border-sky-100 bg-white p-4 shadow-xs">
+    <section class="mb-5 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 shadow-sm">
         <form method="GET" action="{{ route('audit-logs.index') }}" class="flex flex-wrap items-center gap-3">
             <select name="action" data-autosubmit
-                    class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                    class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                 <option value="">Semua Jenis Aktivitas</option>
                 @foreach ($availableActions as $act)
                     <option value="{{ $act }}" @selected($actionFilter === $act)>{{ $act }}</option>
@@ -20,22 +20,22 @@
             </select>
 
             <input type="text" name="q" value="{{ $search }}" placeholder="Cari deskripsi aktivitas..."
-                   class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                   class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
 
             <button type="submit" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 cursor-pointer">
                 Filter
             </button>
 
             @if ($actionFilter !== '' || $search !== '')
-                <a href="{{ route('audit-logs.index') }}" class="text-xs font-medium text-sky-700 hover:underline">Reset</a>
+                <a href="{{ route('audit-logs.index') }}" class="text-xs font-medium text-primary hover:underline">Reset</a>
             @endif
         </form>
     </section>
 
-    <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
+    <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-                <thead class="bg-sky-100/80 border-b border-sky-200 text-xs font-bold uppercase text-sky-900">
+                <thead class="bg-surface-container border-b border-outline-variant/40 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                     <tr>
                         <th class="px-4 py-3 w-40">Waktu</th>
                         <th class="px-4 py-3 w-44">Aksi</th>
@@ -48,7 +48,7 @@
                         @php
                             $badgeClass = 'bg-slate-100 text-slate-700';
                             if (str_contains($log->action, 'SCORE') || str_contains($log->action, 'COMPONENT')) {
-                                $badgeClass = 'bg-sky-50 text-sky-700';
+                                $badgeClass = 'bg-surface-container text-primary';
                             } elseif (str_contains($log->action, 'EXPORT') || str_contains($log->action, 'PRINT') || str_contains($log->action, 'IMPORT')) {
                                 $badgeClass = 'bg-blue-50 text-blue-700';
                             } elseif (str_contains($log->action, 'DELETE')) {
@@ -57,7 +57,7 @@
                                 $badgeClass = 'bg-emerald-50 text-emerald-700';
                             }
                         @endphp
-                        <tr class="even:bg-sky-50/35 hover:bg-sky-50/80 transition-colors duration-100">
+                        <tr class="even:bg-surface-container-low/40 hover:bg-surface-container-low transition-colors">
                             <td class="px-4 py-2.5 font-mono text-xs text-slate-500 whitespace-nowrap">
                                 {{ $log->created_at?->format('d/m/Y H:i:s') }}
                             </td>

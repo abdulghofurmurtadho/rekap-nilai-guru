@@ -11,7 +11,7 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <section class="lg:col-span-2 rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
+        <section class="lg:col-span-2 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm">
             <h2 class="text-base font-semibold text-slate-900 mb-4">Data Guru &amp; Sekolah</h2>
 
             @if (session('status'))
@@ -47,7 +47,7 @@
                                value="{{ old('name', $user->name) }}"
                                required
                                maxlength="150"
-                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                     </div>
 
                     <div>
@@ -60,7 +60,7 @@
                                value="{{ old('email', $user->email) }}"
                                required
                                maxlength="150"
-                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                     </div>
                 </div>
 
@@ -75,7 +75,7 @@
                                value="{{ old('nip_nuptk', $user->nip_nuptk) }}"
                                maxlength="50"
                                placeholder="Contoh: 198504122010011005"
-                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                     </div>
 
                     <div>
@@ -88,7 +88,7 @@
                                value="{{ old('school_name', $user->school_name) }}"
                                maxlength="150"
                                placeholder="Contoh: SMP Negeri 1 Nusantara"
-                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                     </div>
                 </div>
 
@@ -105,7 +105,7 @@
                                value="{{ old('principal_name', $user->principal_name) }}"
                                maxlength="150"
                                placeholder="Contoh: Drs. Hendra Wijaya, M.Pd."
-                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                     </div>
 
                     <div>
@@ -118,20 +118,20 @@
                                value="{{ old('principal_nip', $user->principal_nip) }}"
                                maxlength="50"
                                placeholder="Contoh: 197208171998021002"
-                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                     </div>
                 </div>
 
                 <div class="pt-2">
                     <button type="submit"
-                            class="rounded bg-sky-500 px-4 py-2 text-sm font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer">
+                            class="rounded bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150 cursor-pointer">
                         Simpan Perubahan Profil
                     </button>
                 </div>
             </form>
         </section>
 
-        <section class="rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
+        <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm">
             <h2 class="text-base font-semibold text-slate-900 mb-4">Ganti Kata Sandi</h2>
 
             @if (session('password_status'))
@@ -165,7 +165,7 @@
                            type="password"
                            required
                            autocomplete="current-password"
-                           class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                           class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                 </div>
 
                 <div>
@@ -178,7 +178,7 @@
                            required
                            minlength="8"
                            autocomplete="new-password"
-                           class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                           class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                 </div>
 
                 <div>
@@ -191,7 +191,7 @@
                            required
                            minlength="8"
                            autocomplete="new-password"
-                           class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                           class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                 </div>
 
                 <div class="pt-1">

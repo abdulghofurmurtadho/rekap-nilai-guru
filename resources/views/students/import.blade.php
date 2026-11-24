@@ -10,7 +10,7 @@
         </div>
 
         <a href="{{ route('students.import.template') }}"
-           class="inline-flex items-center gap-2 self-start sm:self-auto rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2 text-sm font-semibold text-sky-800 hover:bg-sky-100">
+           class="inline-flex items-center gap-2 self-start sm:self-auto rounded-lg border border-surface-container bg-surface-container-low px-3.5 py-2 text-sm font-semibold text-primary hover:bg-surface-container">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
             </svg>
@@ -35,7 +35,7 @@
     @endif
 
     {{-- Langkah 1: Upload File --}}
-    <section class="mb-6 rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
+    <section class="mb-6 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm">
         <h2 class="text-sm font-semibold text-slate-900 mb-3">1. Unggah File Excel / CSV untuk Pratinjau</h2>
         @if ($classes->isEmpty())
             <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
@@ -47,7 +47,7 @@
                 <div class="sm:col-span-4">
                     <label for="class_id" class="block text-xs font-medium text-slate-700 mb-1">Kelas Tujuan <span class="text-red-600">*</span></label>
                     <select id="class_id" name="class_id" required
-                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                         @foreach ($classes as $class)
                             <option value="{{ $class->id }}" @selected(old('class_id', $preview['class_id'] ?? null) == $class->id)>
                                 {{ $class->name }} @if ($class->academicYear) ({{ $class->academicYear->year_label }}) @endif
@@ -64,7 +64,7 @@
 
                 <div class="sm:col-span-3">
                     <button type="submit"
-                            class="w-full rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer">
+                            class="w-full rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150 cursor-pointer">
                         Proses Pratinjau
                     </button>
                 </div>
@@ -77,7 +77,7 @@
 
     {{-- Langkah 2: Tabel Pratinjau & Validasi Baris --}}
     @if ($preview)
-        <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
+        <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest overflow-hidden shadow-sm">
             <div class="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <h2 class="text-base font-semibold text-slate-900">2. Pratinjau &amp; Validasi Data ({{ $preview['file_name'] }})</h2>
@@ -101,7 +101,7 @@
                         <form method="POST" action="{{ route('students.import.confirm') }}">
                             @csrf
                             <button type="submit"
-                                    class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 cursor-pointer">
+                                    class="rounded-lg bg-tertiary-container px-4 py-2 text-sm font-semibold text-white hover:bg-tertiary cursor-pointer">
                                 Konfirmasi &amp; Simpan {{ $preview['valid_count'] }} Siswa Valid
                             </button>
                         </form>
@@ -111,7 +111,7 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left">
-                    <thead class="bg-sky-100/80 border-b border-sky-200 text-xs font-bold uppercase text-sky-900">
+                    <thead class="bg-surface-container border-b border-outline-variant/40 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
                         <tr>
                             <th class="px-4 py-3">Baris</th>
                             <th class="px-4 py-3">Kode / NIS</th>
