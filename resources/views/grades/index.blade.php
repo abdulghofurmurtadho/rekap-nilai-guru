@@ -55,7 +55,7 @@
         <form method="GET" action="{{ route('grades.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div class="sm:col-span-3">
                 <label for="academic_year_id" class="block text-xs font-medium text-slate-700 mb-1">Tahun Ajaran</label>
-                <select id="academic_year_id" name="academic_year_id" onchange="this.form.submit()"
+                <select id="academic_year_id" name="academic_year_id" data-autosubmit
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
                     @foreach ($academicYears as $year)
                         <option value="{{ $year->id }}" @selected((string) $selectedYearId === (string) $year->id)>
@@ -67,7 +67,7 @@
 
             <div class="sm:col-span-3">
                 <label for="class_id" class="block text-xs font-medium text-slate-700 mb-1">Kelas</label>
-                <select id="class_id" name="class_id" onchange="this.form.submit()"
+                <select id="class_id" name="class_id" data-autosubmit
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
                     @forelse ($classes as $class)
                         <option value="{{ $class->id }}" @selected($selectedClass?->id === $class->id)>{{ $class->name }}</option>
@@ -79,7 +79,7 @@
 
             <div class="sm:col-span-4">
                 <label for="subject_id" class="block text-xs font-medium text-slate-700 mb-1">Mata Pelajaran</label>
-                <select id="subject_id" name="subject_id" onchange="this.form.submit()"
+                <select id="subject_id" name="subject_id" data-autosubmit
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
                     @forelse ($subjects as $subject)
                         <option value="{{ $subject->id }}" @selected($selectedSubject?->id === $subject->id)>
@@ -422,11 +422,45 @@
                         return data;
                     };
 
+                    const readDraft = () => {
+                        try {
+                            const parsed = JSON.parse(localStorage.getItem(draftKey) || '{}');
+                            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+                        } catch (_) {
+                            return {};
+                        }
+                    };
+
+                    // Gabungkan (merge) dengan draf lama agar draf siswa yang sedang tersaring (filter) tidak hilang
                     const persistDraft = () => {
                         try {
-                            localStorage.setItem(draftKey, JSON.stringify(collectDraftPayload()));
+                            const merged = readDraft();
+                            cells.forEach((cell) => {
+                                const sId = cell.dataset.studentId;
+                                const cId = cell.dataset.componentId;
+                                if (!merged[sId] || typeof merged[sId] !== 'object') merged[sId] = {};
+                                merged[sId][cId] = cell.value.trim().replace(',', '.');
+                            });
+                            localStorage.setItem(draftKey, JSON.stringify(merged));
                         } catch (_) {
                             // Abaikan jika storage browser penuh
+                        }
+                    };
+
+                    // Setelah simpan sukses, hanya hapus draf siswa yang benar-benar tersimpan ke server
+                    const clearSavedDraft = (savedScores) => {
+                        try {
+                            const draft = readDraft();
+                            Object.keys(savedScores).forEach((sId) => {
+                                delete draft[sId];
+                            });
+                            if (Object.keys(draft).length === 0) {
+                                localStorage.removeItem(draftKey);
+                            } else {
+                                localStorage.setItem(draftKey, JSON.stringify(draft));
+                            }
+                        } catch (_) {
+                            localStorage.removeItem(draftKey);
                         }
                     };
 
@@ -602,8 +636,8 @@
                                 document.getElementById('stat-remedial').textContent = String(payload.stats.remedial_count);
                             }
 
-                            // Hapus draft localStorage setelah simpan sukses
-                            localStorage.removeItem(draftKey);
+                            // Hapus draft localStorage (hanya siswa yang tersimpan) setelah simpan sukses
+                            clearSavedDraft(scores);
                             draftBanner.classList.add('hidden');
                             setUnsavedState(false);
                             showToast(payload.message || 'Semua nilai berhasil disimpan.', 'success');
@@ -653,8 +687,8 @@
                             if (!activeBulkComponentId) return;
                             const raw = bulkInput.value.trim().replace(',', '.');
                             const num = parseFloat(raw);
-                            if (raw === '' || Number.isNaN(num) || num < 0 || num > 100) {
-                                showToast('Masukkan angka valid antara 0 sampai 100 untuk isi massal.', 'error');
+                            if (!/^\d+(\.\d{1,2})?$/.test(raw) || Number.isNaN(num) || num < 0 || num > 100) {
+                                showToast('Masukkan angka valid antara 0 sampai 100 (maksimal 2 desimal) untuk isi massal.', 'error');
                                 return;
                             }
 

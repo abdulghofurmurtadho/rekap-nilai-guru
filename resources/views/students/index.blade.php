@@ -157,7 +157,7 @@
 
     <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <form method="GET" action="{{ route('students.index') }}" class="flex flex-wrap items-center gap-2">
-            <select name="class_id" onchange="this.form.submit()"
+            <select name="class_id" data-autosubmit
                     class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-600 focus:outline-none">
                 <option value="all" @selected($selectedClassId === 'all')>Semua Kelas</option>
                 @foreach ($classes as $class)

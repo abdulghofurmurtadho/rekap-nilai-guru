@@ -11,7 +11,7 @@
     {{-- Filter & Pencarian --}}
     <section class="mb-5 rounded-xl border border-slate-200 bg-white p-4">
         <form method="GET" action="{{ route('audit-logs.index') }}" class="flex flex-wrap items-center gap-3">
-            <select name="action" onchange="this.form.submit()"
+            <select name="action" data-autosubmit
                     class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-600 focus:outline-none">
                 <option value="">Semua Jenis Aktivitas</option>
                 @foreach ($availableActions as $act)

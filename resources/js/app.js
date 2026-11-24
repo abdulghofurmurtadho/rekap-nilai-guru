@@ -104,3 +104,11 @@ document.addEventListener('click', async (event) => {
         }, 1500);
     }
 });
+
+// Auto-submit filter (tanpa inline JS): elemen <select data-autosubmit> mengirim form induknya saat berubah
+document.addEventListener('change', (event) => {
+    const el = event.target;
+    if (el instanceof HTMLSelectElement && el.hasAttribute('data-autosubmit') && el.form) {
+        el.form.submit();
+    }
+});

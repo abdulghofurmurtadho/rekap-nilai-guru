@@ -11,7 +11,7 @@
 
         <form method="GET" action="{{ route('classes.index') }}" class="flex items-center gap-2">
             <label for="filter_year" class="text-xs font-medium text-slate-600 whitespace-nowrap">Filter Tahun:</label>
-            <select id="filter_year" name="academic_year_id" onchange="this.form.submit()"
+            <select id="filter_year" name="academic_year_id" data-autosubmit
                     class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-600 focus:outline-none">
                 <option value="all" @selected($selectedYearId === 'all')>Semua Tahun Ajaran</option>
                 @foreach ($academicYears as $year)

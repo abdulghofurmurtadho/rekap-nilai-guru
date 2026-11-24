@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AssessmentComponent;
 use App\Models\Classroom;
+use App\Models\StudentScore;
 use App\Models\Subject;
 use App\Services\AuditLogger;
 use App\Services\GradeCalculationService;
@@ -137,6 +138,24 @@ class AssessmentComponentController extends Controller
                 'class_id' => $targetClass->id,
                 'subject_id' => $targetSubject->id,
             ])->withErrors(['copy' => 'Kelas/mapel sumber belum memiliki komponen bobot untuk disalin.']);
+        }
+
+        // Cegah nilai tersimpan tersembunyi: tujuan yang sudah berisi nilai tidak boleh ditimpa komponennya
+        $targetComponentIds = AssessmentComponent::ownedBy($userId)
+            ->where('class_id', $targetClass->id)
+            ->where('subject_id', $targetSubject->id)
+            ->pluck('id');
+
+        $hasStoredScores = $targetComponentIds->isNotEmpty() && StudentScore::ownedBy($userId)
+            ->whereIn('component_id', $targetComponentIds)
+            ->whereNotNull('score')
+            ->exists();
+
+        if ($hasStoredScores) {
+            return redirect()->route('components.index', [
+                'class_id' => $targetClass->id,
+                'subject_id' => $targetSubject->id,
+            ])->withErrors(['copy' => 'Penyalinan dibatalkan: kelas & mapel tujuan sudah memiliki nilai tersimpan. Salin bobot hanya untuk kombinasi yang belum berisi nilai agar nilai lama tidak tersembunyi.']);
         }
 
         DB::beginTransaction();

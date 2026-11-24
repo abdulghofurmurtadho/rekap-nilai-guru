@@ -46,7 +46,7 @@
             <form method="GET" action="{{ route('components.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
                 <div class="sm:col-span-5">
                     <label for="class_id" class="block text-xs font-medium text-slate-700 mb-1">Pilih Kelas</label>
-                    <select id="class_id" name="class_id" onchange="this.form.submit()"
+                    <select id="class_id" name="class_id" data-autosubmit
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
                         @foreach ($classes as $class)
                             <option value="{{ $class->id }}" @selected($selectedClass?->id === $class->id)>
@@ -58,7 +58,7 @@
 
                 <div class="sm:col-span-5">
                     <label for="subject_id" class="block text-xs font-medium text-slate-700 mb-1">Pilih Mata Pelajaran</label>
-                    <select id="subject_id" name="subject_id" onchange="this.form.submit()"
+                    <select id="subject_id" name="subject_id" data-autosubmit
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
                         @foreach ($subjects as $subject)
                             <option value="{{ $subject->id }}" @selected($selectedSubject?->id === $subject->id)>

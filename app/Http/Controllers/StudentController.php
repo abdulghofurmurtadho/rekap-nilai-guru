@@ -209,13 +209,6 @@ class StudentController extends Controller
                 ->withErrors(['copy' => "Tidak ada siswa berstatus aktif pada kelas {$sourceClass->name}."]);
         }
 
-        $existingTargetCodes = Student::ownedBy($userId)
-            ->where('class_id', $targetClass->id)
-            ->pluck('student_code')
-            ->map(fn ($code) => trim((string) $code))
-            ->flip()
-            ->all();
-
         $copiedCount = 0;
         $skippedCount = 0;
 
@@ -224,10 +217,20 @@ class StudentController extends Controller
             $sourceClass,
             $targetClass,
             $sourceStudents,
-            $existingTargetCodes,
             &$copiedCount,
             &$skippedCount
         ): void {
+            // Dihitung di dalam transaksi; termasuk kode milik siswa di Tong Sampah kelas tujuan
+            // agar pemulihan di kemudian hari tidak menghasilkan kode ganda.
+            $existingTargetCodes = Student::withTrashed()
+                ->where('user_id', $userId)
+                ->where('class_id', $targetClass->id)
+                ->lockForUpdate()
+                ->pluck('student_code')
+                ->map(fn ($code) => trim((string) $code))
+                ->flip()
+                ->all();
+
             foreach ($sourceStudents as $student) {
                 $code = trim((string) $student->student_code);
                 if (isset($existingTargetCodes[$code])) {

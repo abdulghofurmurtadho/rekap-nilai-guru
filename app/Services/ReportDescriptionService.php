@@ -5,6 +5,16 @@ namespace App\Services;
 class ReportDescriptionService
 {
     /**
+     * Membuang karakter kontrol/baris baru dan merapikan spasi agar teks aman disalin & diekspor.
+     */
+    private function sanitize(string $text): string
+    {
+        $text = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $text) ?? '';
+
+        return trim(preg_replace('/\s{2,}/u', ' ', $text) ?? '');
+    }
+
+    /**
      * Merangkai kalimat deskripsi rapor yang baku dan sopan berdasarkan predikat Nilai Akhir.
      *
      * Predikat:
@@ -22,7 +32,7 @@ class ReportDescriptionService
         string $subjectName,
         string $topicSummary
     ): array {
-        $cleanTopic = trim(rtrim(trim($topicSummary), '.'));
+        $cleanTopic = trim(rtrim($this->sanitize($topicSummary), '.'));
         if ($finalScore === null || $cleanTopic === '') {
             return [
                 'predicate' => '-',
@@ -30,8 +40,8 @@ class ReportDescriptionService
             ];
         }
 
-        $cleanName = trim($studentName);
-        $cleanSubject = trim($subjectName);
+        $cleanName = $this->sanitize($studentName);
+        $cleanSubject = $this->sanitize($subjectName);
 
         if ($finalScore >= 90.0) {
             return [
