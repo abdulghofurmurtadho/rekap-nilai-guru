@@ -12,7 +12,7 @@
         <form method="GET" action="{{ route('classes.index') }}" class="flex items-center gap-2">
             <label for="filter_year" class="text-xs font-medium text-slate-600 whitespace-nowrap">Filter Tahun:</label>
             <select id="filter_year" name="academic_year_id" data-autosubmit
-                    class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-600 focus:outline-none">
+                    class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
                 <option value="all" @selected($selectedYearId === 'all')>Semua Tahun Ajaran</option>
                 @foreach ($academicYears as $year)
                     <option value="{{ $year->id }}" @selected((string) $selectedYearId === (string) $year->id)>
@@ -40,7 +40,7 @@
     @endif
 
     {{-- Form Tambah Kelas --}}
-    <section class="mb-6 rounded-xl border border-slate-200 bg-white p-5">
+    <section class="mb-6 rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
         <h2 class="text-sm font-semibold text-slate-900 mb-3">Tambah Kelas Baru</h2>
         @if ($academicYears->isEmpty())
             <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
@@ -53,13 +53,13 @@
                     <label for="name" class="block text-xs font-medium text-slate-700 mb-1">Nama Kelas <span class="text-red-600">*</span></label>
                     <input id="name" name="name" type="text" required maxlength="50"
                            value="{{ old('name') }}" placeholder="Contoh: Kelas 7-B, VIII-A"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                           class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
                 </div>
 
                 <div class="sm:col-span-5">
                     <label for="academic_year_id" class="block text-xs font-medium text-slate-700 mb-1">Tahun Ajaran</label>
                     <select id="academic_year_id" name="academic_year_id"
-                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
                         @foreach ($academicYears as $year)
                             <option value="{{ $year->id }}" @selected(old('academic_year_id', $activeAcademicYear?->id) == $year->id)>
                                 {{ $year->year_label }} ({{ $year->semester }}) {{ $year->is_active ? '— Aktif' : '' }}
@@ -70,7 +70,7 @@
 
                 <div class="sm:col-span-2">
                     <button type="submit"
-                            class="w-full rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 cursor-pointer">
+                            class="w-full rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer">
                         Simpan
                     </button>
                 </div>
@@ -79,10 +79,10 @@
     </section>
 
     {{-- Daftar Kelas --}}
-    <section class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+    <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-600">
+                <thead class="bg-sky-100/80 border-b border-sky-200 text-xs font-bold uppercase text-sky-900">
                     <tr>
                         <th class="px-4 py-3">Nama Kelas</th>
                         <th class="px-4 py-3">Tahun Ajaran</th>
@@ -92,7 +92,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($classes as $class)
-                        <tr class="hover:bg-slate-50/70">
+                        <tr class="even:bg-sky-50/35 hover:bg-sky-50/80 transition-colors duration-100">
                             <td class="px-4 py-3 font-medium text-slate-900">{{ $class->name }}</td>
                             <td class="px-4 py-3 text-slate-700">
                                 @if ($class->academicYear)
@@ -103,7 +103,7 @@
                             </td>
                             <td class="px-4 py-3">
                                 <a href="{{ route('students.index', ['class_id' => $class->id]) }}"
-                                   class="text-indigo-700 font-medium hover:underline">
+                                   class="text-sky-700 font-medium hover:underline">
                                     {{ $class->students_count }} siswa
                                 </a>
                             </td>
@@ -132,7 +132,7 @@
                                                         @endforeach
                                                     </select>
                                                 </div>
-                                                <button type="submit" class="w-full rounded bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800 cursor-pointer">
+                                                <button type="submit" class="w-full rounded bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white rounded-lg shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer">
                                                     Simpan Perubahan
                                                 </button>
                                             </form>

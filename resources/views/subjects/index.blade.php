@@ -33,7 +33,7 @@
     @endif
 
     {{-- Form Tambah Mapel --}}
-    <section class="mb-6 rounded-xl border border-slate-200 bg-white p-5">
+    <section class="mb-6 rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
         <h2 class="text-sm font-semibold text-slate-900 mb-3">Tambah Mata Pelajaran</h2>
         <form method="POST" action="{{ route('subjects.store') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             @csrf
@@ -41,27 +41,27 @@
                 <label for="name" class="block text-xs font-medium text-slate-700 mb-1">Nama Mapel <span class="text-red-600">*</span></label>
                 <input id="name" name="name" type="text" required maxlength="100"
                        value="{{ old('name') }}" placeholder="Contoh: Bahasa Indonesia"
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
             </div>
 
             <div class="sm:col-span-2">
                 <label for="code" class="block text-xs font-medium text-slate-700 mb-1">Kode</label>
                 <input id="code" name="code" type="text" maxlength="20"
                        value="{{ old('code') }}" placeholder="BIN"
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
             </div>
 
             <div class="sm:col-span-2">
                 <label for="kkm" class="block text-xs font-medium text-slate-700 mb-1">KKM (0–100) <span class="text-red-600">*</span></label>
                 <input id="kkm" name="kkm" type="number" step="0.01" min="0" max="100" required
                        value="{{ old('kkm', '75.00') }}"
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
             </div>
 
             <div class="sm:col-span-2">
                 <label for="rounding_mode" class="block text-xs font-medium text-slate-700 mb-1">Pembulatan <span class="text-red-600">*</span></label>
                 <select id="rounding_mode" name="rounding_mode" required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
                     @foreach ($roundingLabels as $value => $label)
                         <option value="{{ $value }}" @selected(old('rounding_mode', 'decimal_2') === $value)>{{ $label }}</option>
                     @endforeach
@@ -70,7 +70,7 @@
 
             <div class="sm:col-span-2">
                 <button type="submit"
-                        class="w-full rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 cursor-pointer">
+                        class="w-full rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer">
                     Simpan
                 </button>
             </div>
@@ -78,10 +78,10 @@
     </section>
 
     {{-- Tabel Daftar Mapel --}}
-    <section class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+    <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-600">
+                <thead class="bg-sky-100/80 border-b border-sky-200 text-xs font-bold uppercase text-sky-900">
                     <tr>
                         <th class="px-4 py-3">Mata Pelajaran</th>
                         <th class="px-4 py-3">Kode</th>
@@ -92,10 +92,10 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($subjects as $subject)
-                        <tr class="hover:bg-slate-50/70">
+                        <tr class="even:bg-sky-50/35 hover:bg-sky-50/80 transition-colors duration-100">
                             <td class="px-4 py-3 font-medium text-slate-900">{{ $subject->name }}</td>
                             <td class="px-4 py-3 text-slate-600">{{ $subject->code ?: '-' }}</td>
-                            <td class="px-4 py-3 font-semibold text-indigo-700">{{ number_format((float) $subject->kkm, 2) }}</td>
+                            <td class="px-4 py-3 font-semibold text-sky-700">{{ number_format((float) $subject->kkm, 2) }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ $roundingLabels[$subject->rounding_mode] ?? $subject->rounding_mode }}</td>
                             <td class="px-4 py-3 text-right">
                                 <div class="inline-flex flex-wrap items-center justify-end gap-2">
@@ -132,7 +132,7 @@
                                                         @endforeach
                                                     </select>
                                                 </div>
-                                                <button type="submit" class="w-full rounded bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800 cursor-pointer">
+                                                <button type="submit" class="w-full rounded bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white rounded-lg shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer">
                                                     Simpan Perubahan
                                                 </button>
                                             </form>

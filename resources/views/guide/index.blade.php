@@ -4,17 +4,17 @@
 
 @section('content')
     {{-- Header Ramah --}}
-    <div class="mb-6 rounded-xl bg-indigo-900 text-white p-5 sm:p-6 border border-indigo-800">
+    <div class="mb-6 rounded-xl bg-gradient-to-r from-sky-600 via-sky-500 to-cyan-500 text-white p-5 sm:p-6 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Bantuan &amp; Petunjuk Ringkas</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-sky-100">Bantuan &amp; Petunjuk Ringkas</p>
                 <h1 class="mt-1 text-xl sm:text-2xl font-bold text-white">Panduan Penggunaan RekapNilai Guru</h1>
-                <p class="mt-1.5 text-sm text-indigo-200 max-w-2xl leading-relaxed">
+                <p class="mt-1.5 text-sm text-sky-50 max-w-2xl leading-relaxed">
                     Ikuti 6 langkah sederhana di bawah ini secara berurutan. Anda tidak perlu khawatir salah klik — data yang terhapus bisa dipulihkan kembali dan nilai yang sedang diketik otomatis tersimpan sementara di browser.
                 </p>
             </div>
             <a href="{{ route('dashboard') }}"
-               class="inline-flex items-center gap-1.5 self-start sm:self-center shrink-0 rounded-lg bg-indigo-800 border border-indigo-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
+               class="inline-flex items-center gap-1.5 self-start sm:self-center shrink-0 rounded-lg bg-white/15 border border-white/25 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/25">
                 <span>&larr; Kembali ke Dashboard</span>
             </a>
         </div>
@@ -25,9 +25,9 @@
         <h2 class="text-base font-bold text-slate-900">Alur Kerja Guru (Langkah demi Langkah)</h2>
 
         {{-- Langkah 1 --}}
-        <article class="rounded-xl border border-slate-200 bg-white p-5">
+        <article class="rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-start gap-4">
-                <div class="w-10 h-10 rounded-full bg-indigo-700 text-white font-bold text-base flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-full bg-sky-500 text-white font-bold text-base flex items-center justify-center shrink-0">
                     1
                 </div>
                 <div class="flex-1">
@@ -37,7 +37,7 @@
                     </p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <a href="{{ route('profile.edit') }}"
-                           class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100">
+                           class="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 border border-sky-200 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100">
                             Buka Profil &amp; Sekolah &rarr;
                         </a>
                     </div>
@@ -46,9 +46,9 @@
         </article>
 
         {{-- Langkah 2 --}}
-        <article class="rounded-xl border border-slate-200 bg-white p-5">
+        <article class="rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-start gap-4">
-                <div class="w-10 h-10 rounded-full bg-indigo-700 text-white font-bold text-base flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-full bg-sky-500 text-white font-bold text-base flex items-center justify-center shrink-0">
                     2
                 </div>
                 <div class="flex-1">
@@ -66,7 +66,7 @@
                             Kelas / Rombel &rarr;
                         </a>
                         <a href="{{ route('students.index') }}"
-                           class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100">
+                           class="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 border border-sky-200 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100">
                             Data Siswa &rarr;
                         </a>
                         <a href="{{ route('students.import.index') }}"
@@ -79,9 +79,9 @@
         </article>
 
         {{-- Langkah 3 --}}
-        <article class="rounded-xl border border-slate-200 bg-white p-5">
+        <article class="rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-start gap-4">
-                <div class="w-10 h-10 rounded-full bg-indigo-700 text-white font-bold text-base flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-full bg-sky-500 text-white font-bold text-base flex items-center justify-center shrink-0">
                     3
                 </div>
                 <div class="flex-1">
@@ -98,7 +98,7 @@
                             Mata Pelajaran &amp; KKM &rarr;
                         </a>
                         <a href="{{ route('components.index') }}"
-                           class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100">
+                           class="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 border border-sky-200 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100">
                             Atur Bobot Penilaian &rarr;
                         </a>
                     </div>
@@ -107,9 +107,9 @@
         </article>
 
         {{-- Langkah 4 --}}
-        <article class="rounded-xl border border-slate-200 bg-white p-5">
+        <article class="rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-start gap-4">
-                <div class="w-10 h-10 rounded-full bg-indigo-700 text-white font-bold text-base flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-full bg-sky-500 text-white font-bold text-base flex items-center justify-center shrink-0">
                     4
                 </div>
                 <div class="flex-1">
@@ -124,7 +124,7 @@
                     </ul>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <a href="{{ route('grades.index') }}"
-                           class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800">
+                           class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150">
                             Buka Input &amp; Rekap Nilai &rarr;
                         </a>
                     </div>
@@ -133,9 +133,9 @@
         </article>
 
         {{-- Langkah 5 --}}
-        <article class="rounded-xl border border-slate-200 bg-white p-5">
+        <article class="rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-start gap-4">
-                <div class="w-10 h-10 rounded-full bg-indigo-700 text-white font-bold text-base flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-full bg-sky-500 text-white font-bold text-base flex items-center justify-center shrink-0">
                     5
                 </div>
                 <div class="flex-1">
@@ -145,7 +145,7 @@
                     </p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <a href="{{ route('reports.index') }}"
-                           class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100">
+                           class="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 border border-sky-200 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100">
                             Buka Export &amp; Laporan &rarr;
                         </a>
                     </div>
@@ -154,7 +154,7 @@
         </article>
 
         {{-- Langkah 6 --}}
-        <article class="rounded-xl border border-slate-200 bg-white p-5">
+        <article class="rounded-xl border border-sky-100 bg-white p-5 shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-start gap-4">
                 <div class="w-10 h-10 rounded-full bg-emerald-700 text-white font-bold text-base flex items-center justify-center shrink-0">
                     6
@@ -180,7 +180,7 @@
     </section>
 
     {{-- Bagian 5 Tips Fitur Praktis --}}
-    <section class="mb-8 rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 sm:p-6">
+    <section class="mb-8 rounded-xl border border-sky-200 bg-sky-50/60 p-5 sm:p-6">
         <div class="mb-4">
             <h2 class="text-base font-bold text-slate-900">5 Fitur Praktis untuk Menghemat Waktu Guru</h2>
             <p class="text-xs text-slate-600 mt-0.5">Manfaatkan fitur pintasan berikut agar pekerjaan administrasi nilai jauh lebih cepat.</p>
@@ -190,38 +190,38 @@
             <div class="rounded-lg border border-slate-200 bg-white p-4">
                 <h3 class="font-semibold text-slate-900">1. Generator Deskripsi Rapor Otomatis</h3>
                 <p class="mt-1 text-xs text-slate-600 leading-relaxed">
-                    Di menu <a href="{{ route('reports.index') }}" class="font-semibold text-indigo-700 underline">Export &amp; Laporan</a>, ketik ringkasan materi pokok (mis. <em>"operasi hitung bilangan bulat"</em>) lalu klik <strong>Buat Deskripsi</strong>. Tinggal klik <strong>Salin Teks</strong> di sebelah nama siswa untuk ditempel ke e-Rapor.
+                    Di menu <a href="{{ route('reports.index') }}" class="font-semibold text-sky-700 underline">Export &amp; Laporan</a>, ketik ringkasan materi pokok (mis. <em>"operasi hitung bilangan bulat"</em>) lalu klik <strong>Buat Deskripsi</strong>. Tinggal klik <strong>Salin Teks</strong> di sebelah nama siswa untuk ditempel ke e-Rapor.
                 </p>
             </div>
             <div class="rounded-lg border border-slate-200 bg-white p-4">
                 <h3 class="font-semibold text-slate-900">2. Pencatatan Nilai Remedial Tanpa Hapus Nilai Asli</h3>
                 <p class="mt-1 text-xs text-slate-600 leading-relaxed">
-                    Untuk siswa berstatus <strong>REMEDIAL</strong> di tabel <a href="{{ route('grades.index') }}" class="font-semibold text-indigo-700 underline">Input Nilai</a>, klik <strong>+ Input Remedial</strong> lalu pilih aturan <em>Mentok KKM</em> atau <em>Ambil Nilai Tertinggi</em>. Nilai murni tetap tersimpan sebagai bukti histori.
+                    Untuk siswa berstatus <strong>REMEDIAL</strong> di tabel <a href="{{ route('grades.index') }}" class="font-semibold text-sky-700 underline">Input Nilai</a>, klik <strong>+ Input Remedial</strong> lalu pilih aturan <em>Mentok KKM</em> atau <em>Ambil Nilai Tertinggi</em>. Nilai murni tetap tersimpan sebagai bukti histori.
                 </p>
             </div>
             <div class="rounded-lg border border-slate-200 bg-white p-4">
                 <h3 class="font-semibold text-slate-900">3. Salin Pengaturan Bobot dari Kelas Lain</h3>
                 <p class="mt-1 text-xs text-slate-600 leading-relaxed">
-                    Mengajar beberapa kelas paralel (7-A, 7-B, 7-C)? Buka menu <a href="{{ route('components.index') }}" class="font-semibold text-indigo-700 underline">Bobot Penilaian</a> lalu gunakan panel <strong>Salin Komponen &amp; Bobot dari Kelas Lain</strong> agar tidak mengetik ulang.
+                    Mengajar beberapa kelas paralel (7-A, 7-B, 7-C)? Buka menu <a href="{{ route('components.index') }}" class="font-semibold text-sky-700 underline">Bobot Penilaian</a> lalu gunakan panel <strong>Salin Komponen &amp; Bobot dari Kelas Lain</strong> agar tidak mengetik ulang.
                 </p>
             </div>
             <div class="rounded-lg border border-slate-200 bg-white p-4">
                 <h3 class="font-semibold text-slate-900">4. Isi Nilai Massal untuk Sel Kosong</h3>
                 <p class="mt-1 text-xs text-slate-600 leading-relaxed">
-                    Di header kolom komponen pada halaman <a href="{{ route('grades.index') }}" class="font-semibold text-indigo-700 underline">Input Nilai</a>, klik tombol kecil <strong>Isi Kosong</strong> untuk mengisi satu angka (0–100) ke semua kotak yang masih kosong sekaligus tanpa menimpa nilai yang sudah ada.
+                    Di header kolom komponen pada halaman <a href="{{ route('grades.index') }}" class="font-semibold text-sky-700 underline">Input Nilai</a>, klik tombol kecil <strong>Isi Kosong</strong> untuk mengisi satu angka (0–100) ke semua kotak yang masih kosong sekaligus tanpa menimpa nilai yang sudah ada.
                 </p>
             </div>
             <div class="rounded-lg border border-slate-200 bg-white p-4 md:col-span-2">
                 <h3 class="font-semibold text-slate-900">5. Salin Daftar Siswa ke Kelas / Semester Baru</h3>
                 <p class="mt-1 text-xs text-slate-600 leading-relaxed">
-                    Saat berganti semester (misalnya Ganjil ke Genap), buat kelas barunya lalu buka <a href="{{ route('students.index') }}" class="font-semibold text-indigo-700 underline">Data Siswa</a> dan pakai panel <strong>Salin Siswa dari Kelas Sebelumnya</strong>. Seluruh siswa aktif langsung tersalin rapi tanpa duplikasi.
+                    Saat berganti semester (misalnya Ganjil ke Genap), buat kelas barunya lalu buka <a href="{{ route('students.index') }}" class="font-semibold text-sky-700 underline">Data Siswa</a> dan pakai panel <strong>Salin Siswa dari Kelas Sebelumnya</strong>. Seluruh siswa aktif langsung tersalin rapi tanpa duplikasi.
                 </p>
             </div>
         </div>
     </section>
 
     {{-- Bagian Tanya Jawab & Solusi Cepat --}}
-    <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+    <section class="rounded-xl border border-sky-100 bg-white p-5 shadow-xs sm:p-6">
         <div class="mb-4">
             <h2 class="text-base font-bold text-slate-900">Tanya Jawab &amp; Solusi Cepat (Jika Terjadi Kendala)</h2>
             <p class="text-xs text-slate-500 mt-0.5">Klik pertanyaan di bawah ini untuk melihat penjelasan singkatnya.</p>
@@ -231,7 +231,7 @@
             <details class="py-3.5 group" open>
                 <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-semibold text-sm text-slate-900">
                     <span>Internet atau Wi-Fi tiba-tiba putus saat sedang mengetik nilai, apakah nilai saya hilang?</span>
-                    <span class="text-indigo-700 text-xs font-medium shrink-0">Lihat jawaban</span>
+                    <span class="text-sky-700 text-xs font-medium shrink-0">Lihat jawaban</span>
                 </summary>
                 <p class="mt-2 text-sm text-slate-600 leading-relaxed">
                     <strong>Tenang, nilai Anda tidak hilang.</strong> Setiap kali Anda mengetik angka di tabel nilai, sistem otomatis menyimpannya sebagai draf sementara di browser laptop/HP Anda. Jika koneksi putus saat menekan tombol simpan, akan muncul pemberitahuan bahwa draf lokal aman. Tunggu internet menyambung kembali (atau buka ulang halaman tersebut), draf nilai akan muncul kembali dan Anda tinggal klik <strong>"Simpan Semua Nilai"</strong>.
@@ -241,27 +241,27 @@
             <details class="py-3.5 group">
                 <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-semibold text-sm text-slate-900">
                     <span>Saya tidak sengaja menghapus nama siswa atau kelas, bagaimana cara mengembalikannya?</span>
-                    <span class="text-indigo-700 text-xs font-medium shrink-0">Lihat jawaban</span>
+                    <span class="text-sky-700 text-xs font-medium shrink-0">Lihat jawaban</span>
                 </summary>
                 <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-                    Jangan panik. Aplikasi ini menggunakan sistem <strong>Tong Sampah</strong> sehingga data yang dihapus tidak benar-benar hilang. Buka menu <a href="{{ route('trash.index') }}" class="font-semibold text-indigo-700 underline">Tong Sampah</a> di sebelah kiri, cari nama siswa/kelas/mapel yang terhapus, lalu klik tombol hijau <strong>"Pulihkan Data"</strong>. Data akan langsung kembali seperti semula.
+                    Jangan panik. Aplikasi ini menggunakan sistem <strong>Tong Sampah</strong> sehingga data yang dihapus tidak benar-benar hilang. Buka menu <a href="{{ route('trash.index') }}" class="font-semibold text-sky-700 underline">Tong Sampah</a> di sebelah kiri, cari nama siswa/kelas/mapel yang terhapus, lalu klik tombol hijau <strong>"Pulihkan Data"</strong>. Data akan langsung kembali seperti semula.
                 </p>
             </details>
 
             <details class="py-3.5 group">
                 <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-semibold text-sm text-slate-900">
                     <span>Kenapa nilai akhir siswa belum muncul atau statusnya masih "Belum Lengkap"?</span>
-                    <span class="text-indigo-700 text-xs font-medium shrink-0">Lihat jawaban</span>
+                    <span class="text-sky-700 text-xs font-medium shrink-0">Lihat jawaban</span>
                 </summary>
                 <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-                    Ada dua penyebab yang paling sering terjadi: (1) Masih ada minimal satu kotak nilai komponen (misalnya UAS atau Tugas) untuk siswa tersebut yang masih kosong — karena sistem <em>tidak pernah</em> mengubah kotak kosong menjadi angka 0 secara otomatis; atau (2) Total bobot di menu <a href="{{ route('components.index') }}" class="font-semibold text-indigo-700 underline">Bobot Penilaian</a> belum tepat <strong>100%</strong>. Lengkapi kotak yang kosong dan pastikan total bobot pas 100%, lalu klik <strong>"Simpan Semua Nilai"</strong>.
+                    Ada dua penyebab yang paling sering terjadi: (1) Masih ada minimal satu kotak nilai komponen (misalnya UAS atau Tugas) untuk siswa tersebut yang masih kosong — karena sistem <em>tidak pernah</em> mengubah kotak kosong menjadi angka 0 secara otomatis; atau (2) Total bobot di menu <a href="{{ route('components.index') }}" class="font-semibold text-sky-700 underline">Bobot Penilaian</a> belum tepat <strong>100%</strong>. Lengkapi kotak yang kosong dan pastikan total bobot pas 100%, lalu klik <strong>"Simpan Semua Nilai"</strong>.
                 </p>
             </details>
 
             <details class="py-3.5 group">
                 <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-semibold text-sm text-slate-900">
                     <span>Bagaimana cara membuka aplikasi ini lewat HP?</span>
-                    <span class="text-indigo-700 text-xs font-medium shrink-0">Lihat jawaban</span>
+                    <span class="text-sky-700 text-xs font-medium shrink-0">Lihat jawaban</span>
                 </summary>
                 <p class="mt-2 text-sm text-slate-600 leading-relaxed">
                     Anda tidak perlu menginstal aplikasi tambahan. Cukup buka browser di HP Anda (Chrome atau Safari), ketikkan alamat link aplikasi yang sama seperti di laptop, lalu masuk menggunakan email dan kata sandi akun guru Anda. Tampilan menu otomatis menyesuaikan layar HP (klik tombol garis tiga di kiri atas untuk membuka daftar menu).

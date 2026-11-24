@@ -26,7 +26,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {{-- Kartu Unduh Backup --}}
-        <section class="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between gap-4">
+        <section class="rounded-xl border border-sky-100 bg-white p-5 shadow-xs flex flex-col justify-between gap-4">
             <div>
                 <h2 class="text-base font-semibold text-slate-900">1. Unduh Backup Data Lengkap</h2>
                 <p class="text-sm text-slate-600 mt-1">
@@ -35,7 +35,7 @@
             </div>
             <div>
                 <a href="{{ route('backups.download') }}"
-                   class="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">
+                   class="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
                     </svg>
@@ -75,8 +75,8 @@
     </div>
 
     {{-- Daftar Auto-Safety Checkpoint --}}
-    <section class="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+    <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
+        <div class="px-5 py-3.5 bg-sky-50/70 border-b border-sky-100">
             <h2 class="text-sm font-semibold text-slate-900">Auto-Safety Checkpoint (Pra-Restore)</h2>
         </div>
         <div class="overflow-x-auto">

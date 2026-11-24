@@ -9,12 +9,12 @@
     </div>
 
     {{-- Filter Tahun Ajaran, Kelas, Mata Pelajaran --}}
-    <section class="mb-6 rounded-xl border border-slate-200 bg-white p-4">
+    <section class="mb-6 rounded-xl border border-sky-100 bg-white p-4 shadow-xs">
         <form method="GET" action="{{ route('reports.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div class="sm:col-span-3">
                 <label for="academic_year_id" class="block text-xs font-medium text-slate-700 mb-1">Tahun Ajaran</label>
                 <select id="academic_year_id" name="academic_year_id" data-autosubmit
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
                     @foreach ($academicYears as $year)
                         <option value="{{ $year->id }}" @selected((string) $selectedYearId === (string) $year->id)>
                             {{ $year->year_label }} ({{ $year->semester }}) {{ $year->is_active ? '— Aktif' : '' }}
@@ -26,7 +26,7 @@
             <div class="sm:col-span-3">
                 <label for="class_id" class="block text-xs font-medium text-slate-700 mb-1">Kelas</label>
                 <select id="class_id" name="class_id" data-autosubmit
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
                     @forelse ($classes as $class)
                         <option value="{{ $class->id }}" @selected($selectedClass?->id === $class->id)>{{ $class->name }}</option>
                     @empty
@@ -38,7 +38,7 @@
             <div class="sm:col-span-4">
                 <label for="subject_id" class="block text-xs font-medium text-slate-700 mb-1">Mata Pelajaran</label>
                 <select id="subject_id" name="subject_id" data-autosubmit
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
                     @forelse ($subjects as $subject)
                         <option value="{{ $subject->id }}" @selected($selectedSubject?->id === $subject->id)>
                             {{ $subject->name }} (KKM {{ number_format((float) $subject->kkm, 2) }})
@@ -73,7 +73,7 @@
         @endphp
 
         {{-- Tombol Aksi Export & Print --}}
-        <section class="mb-6 rounded-xl border border-slate-200 bg-white p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <section class="mb-6 rounded-xl border border-sky-100 bg-white p-5 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
                 <h2 class="text-base font-semibold text-slate-900">
                     Rekap: {{ $selectedClass->name }} &mdash; {{ $selectedSubject->name }}
@@ -97,19 +97,19 @@
                 </a>
                 <a href="{{ route('reports.print', array_merge($exportParams, ['paper' => 'A4'])) }}"
                    target="_blank"
-                   class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-800">
+                   class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150">
                     <span>Print View (A4)</span>
                 </a>
                 <a href="{{ route('reports.print', array_merge($exportParams, ['paper' => 'F4'])) }}"
                    target="_blank"
-                   class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100">
+                   class="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-100">
                     <span>Print View (F4)</span>
                 </a>
             </div>
         </section>
 
         {{-- Panel Generator Deskripsi Rapor Otomatis (Rule-Based & Ringan) --}}
-        <section class="mb-6 rounded-xl border border-indigo-200 bg-indigo-50/40 p-5">
+        <section class="mb-6 rounded-xl border border-sky-200 bg-sky-50/60 p-5">
             <h2 class="text-sm font-semibold text-slate-900">Generator Deskripsi Rapor Otomatis</h2>
             <p class="text-xs text-slate-600 mt-0.5 mb-3">
                 Masukkan ringkasan materi pokok/kompetensi yang dipelajari. Sistem otomatis merangkai deskripsi rapor baku untuk tiap siswa (Sangat Baik &ge; 90, Baik &ge; KKM+5, Cukup &ge; KKM, Perlu Bimbingan &lt; KKM) yang siap disalin ke e-Rapor atau ikut tercetak/terekspor.
@@ -123,9 +123,9 @@
                        value="{{ $topicSummary }}"
                        maxlength="300"
                        placeholder="Contoh: operasi hitung bilangan bulat dan pecahan"
-                       class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                       class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
                 <button type="submit"
-                        class="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 cursor-pointer">
+                        class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white rounded-xl shadow-xs hover:bg-sky-600 transition-colors duration-150 cursor-pointer">
                     Buat Deskripsi
                 </button>
                 @if ($topicSummary !== '')
@@ -138,10 +138,10 @@
         </section>
 
         {{-- Pratinjau Tabel Rekap --}}
-        <section class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <section class="rounded-xl border border-sky-100 bg-white overflow-hidden shadow-xs">
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left">
-                    <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-600">
+                    <thead class="bg-sky-100/80 border-b border-sky-200 text-xs font-bold uppercase text-sky-900">
                         <tr>
                             <th class="px-3 py-3 text-center w-10">No</th>
                             <th class="px-3 py-3">NIS</th>
@@ -169,7 +169,7 @@
                                 $decimals = $selectedSubject->rounding_mode === 'nearest_int' ? 0 : ($selectedSubject->rounding_mode === 'decimal_1' ? 1 : 2);
                                 $descItem = $report['descriptionsMap'][$student->id] ?? ['predicate' => '-', 'description' => ''];
                             @endphp
-                            <tr class="hover:bg-slate-50/70">
+                            <tr class="even:bg-sky-50/35 hover:bg-sky-50/80 transition-colors duration-100">
                                 <td class="px-3 py-2.5 text-center text-xs text-slate-500">{{ $idx + 1 }}</td>
                                 <td class="px-3 py-2.5 font-mono text-xs text-slate-700">{{ $student->student_code }}</td>
                                 <td class="px-3 py-2.5 font-medium text-slate-900">{{ $student->full_name }}</td>
@@ -183,7 +183,7 @@
                                     <td class="px-3 py-2.5 text-center font-mono text-xs text-slate-600">
                                         {{ $summary['original_score'] !== null ? number_format((float) $summary['original_score'], $decimals) : '-' }}
                                     </td>
-                                    <td class="px-3 py-2.5 text-center font-mono text-xs text-indigo-700">
+                                    <td class="px-3 py-2.5 text-center font-mono text-xs text-sky-700">
                                         {{ $summary['remedial_score'] !== null ? number_format((float) $summary['remedial_score'], $decimals) : '-' }}
                                     </td>
                                 @endif
@@ -208,7 +208,7 @@
                                                 <p class="leading-relaxed">{{ $descItem['description'] }}</p>
                                                 <button type="button"
                                                         data-copy-text="{{ $descItem['description'] }}"
-                                                        class="shrink-0 rounded border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-100 cursor-pointer">
+                                                        class="shrink-0 rounded border border-sky-200 bg-sky-50 px-2 py-1 text-[11px] font-semibold text-sky-800 hover:bg-sky-100 cursor-pointer">
                                                     Salin Teks
                                                 </button>
                                             </div>

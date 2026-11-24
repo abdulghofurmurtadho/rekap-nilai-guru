@@ -52,8 +52,8 @@
         }
 
         .btn-primary {
-            background: #3730a3;
-            border-color: #3730a3;
+            background: #0ea5e9;
+            border-color: #0ea5e9;
             color: #ffffff;
         }
 
