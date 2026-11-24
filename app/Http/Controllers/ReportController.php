@@ -53,9 +53,11 @@ class ReportController extends Controller
         $selectedClass = $classes->firstWhere('id', (int) $selectedClassId);
         $selectedSubject = $subjects->firstWhere('id', (int) $selectedSubjectId);
 
+        $topicSummary = mb_substr(trim((string) $request->query('topic', '')), 0, 300);
+
         $report = null;
         if ($selectedClass && $selectedSubject) {
-            $report = $this->exportService->buildReportData($user, $selectedClass, $selectedSubject);
+            $report = $this->exportService->buildReportData($user, $selectedClass, $selectedSubject, $topicSummary);
         }
 
         return view('reports.index', compact(
@@ -65,6 +67,7 @@ class ReportController extends Controller
             'subjects',
             'selectedClass',
             'selectedSubject',
+            'topicSummary',
             'report',
         ));
     }
@@ -74,8 +77,9 @@ class ReportController extends Controller
         $user = Auth::user();
         $classroom = Classroom::ownedBy($user->id)->findOrFail((int) $request->query('class_id'));
         $subject = Subject::ownedBy($user->id)->findOrFail((int) $request->query('subject_id'));
+        $topicSummary = mb_substr(trim((string) $request->query('topic', '')), 0, 300);
 
-        $content = $this->exportService->exportXlsx($user, $classroom, $subject);
+        $content = $this->exportService->exportXlsx($user, $classroom, $subject, $topicSummary);
 
         AuditLogger::log(
             $user->id,
@@ -99,8 +103,9 @@ class ReportController extends Controller
         $user = Auth::user();
         $classroom = Classroom::ownedBy($user->id)->findOrFail((int) $request->query('class_id'));
         $subject = Subject::ownedBy($user->id)->findOrFail((int) $request->query('subject_id'));
+        $topicSummary = mb_substr(trim((string) $request->query('topic', '')), 0, 300);
 
-        $content = $this->exportService->exportCsv($user, $classroom, $subject);
+        $content = $this->exportService->exportCsv($user, $classroom, $subject, $topicSummary);
 
         AuditLogger::log(
             $user->id,
@@ -125,8 +130,9 @@ class ReportController extends Controller
         $classroom = Classroom::ownedBy($user->id)->findOrFail((int) $request->query('class_id'));
         $subject = Subject::ownedBy($user->id)->findOrFail((int) $request->query('subject_id'));
         $paper = in_array($request->query('paper'), ['A4', 'F4'], true) ? $request->query('paper') : 'A4';
+        $topicSummary = mb_substr(trim((string) $request->query('topic', '')), 0, 300);
 
-        $report = $this->exportService->buildReportData($user, $classroom, $subject);
+        $report = $this->exportService->buildReportData($user, $classroom, $subject, $topicSummary);
 
         AuditLogger::log(
             $user->id,

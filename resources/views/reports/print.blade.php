@@ -254,14 +254,22 @@
                     @foreach ($components as $comp)
                         <th>{{ $comp->name }}<br>({{ rtrim(rtrim(number_format((float) $comp->weight_percentage, 2, '.', ''), '0'), '.') }}%)</th>
                     @endforeach
+                    @if (! empty($hasRemedialData))
+                        <th style="width:46px;">Murni</th>
+                        <th style="width:48px;">Remedial</th>
+                    @endif
                     <th style="width:58px;">Nilai Akhir</th>
-                    <th style="width:78px;">Status</th>
+                    <th style="width:82px;">Status</th>
+                    @if (! empty($topicSummary))
+                        <th style="width:180px;">Deskripsi Rapor</th>
+                    @endif
                 </tr>
             </thead>
             <tbody>
                 @forelse ($students as $index => $student)
                     @php
-                        $summary = $summariesMap[$student->id] ?? ['final_score' => null, 'status' => 'BELUM_LENGKAP'];
+                        $summary = $summariesMap[$student->id] ?? ['original_score' => null, 'remedial_score' => null, 'final_score' => null, 'status' => 'BELUM_LENGKAP', 'is_remedial_passed' => false];
+                        $descItem = $descriptionsMap[$student->id] ?? ['description' => ''];
                     @endphp
                     <tr>
                         <td class="text-center">{{ $index + 1 }}</td>
@@ -274,16 +282,27 @@
                                 {{ $val !== null ? rtrim(rtrim(number_format($val, 2, '.', ''), '0'), '.') : '-' }}
                             </td>
                         @endforeach
+                        @if (! empty($hasRemedialData))
+                            <td class="text-center font-mono">
+                                {{ $summary['original_score'] !== null ? number_format((float) $summary['original_score'], $decimals) : '-' }}
+                            </td>
+                            <td class="text-center font-mono">
+                                {{ $summary['remedial_score'] !== null ? number_format((float) $summary['remedial_score'], $decimals) : '-' }}
+                            </td>
+                        @endif
                         <td class="text-center font-mono" style="font-weight:700;">
                             {{ $summary['final_score'] !== null ? number_format((float) $summary['final_score'], $decimals) : '-' }}
                         </td>
                         <td class="text-center" style="font-weight:600;">
-                            {{ str_replace('_', ' ', $summary['status']) }}
+                            {{ ! empty($summary['is_remedial_passed']) ? 'TUNTAS (REMEDIAL)' : str_replace('_', ' ', $summary['status']) }}
                         </td>
+                        @if (! empty($topicSummary))
+                            <td style="font-size:9.5px;">{{ $descItem['description'] !== '' ? $descItem['description'] : '-' }}</td>
+                        @endif
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ $components->count() + 6 }}" class="text-center">Tidak ada data siswa.</td>
+                        <td colspan="{{ $components->count() + 6 + (! empty($hasRemedialData) ? 2 : 0) + (! empty($topicSummary) ? 1 : 0) }}" class="text-center">Tidak ada data siswa.</td>
                     </tr>
                 @endforelse
             </tbody>

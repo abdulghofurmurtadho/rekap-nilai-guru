@@ -48,6 +48,7 @@ class AssessmentComponentController extends Controller
 
         $components = collect();
         $totalWeight = 0.0;
+        $copySources = collect();
 
         if ($selectedClass && $selectedSubject) {
             $components = AssessmentComponent::ownedBy($userId)
@@ -58,6 +59,25 @@ class AssessmentComponentController extends Controller
                 ->get();
 
             $totalWeight = round((float) $components->sum(fn ($c) => (float) $c->weight_percentage), 2);
+
+            // Daftar sumber bobot (Kelas + Mapel lain milik guru yang punya komponen aktif)
+            $copySources = AssessmentComponent::ownedBy($userId)
+                ->whereHas('classroom')
+                ->whereHas('subject')
+                ->with(['classroom.academicYear', 'subject'])
+                ->get()
+                ->groupBy(fn ($c) => "{$c->class_id}:{$c->subject_id}")
+                ->filter(fn ($group) => ! ($group->first()->class_id === $selectedClass->id && $group->first()->subject_id === $selectedSubject->id))
+                ->map(function ($group) {
+                    $first = $group->first();
+
+                    return [
+                        'class_id' => $first->class_id,
+                        'subject_id' => $first->subject_id,
+                        'label' => $first->classroom->name.' — '.$first->subject->name.' ('.$group->count().' komponen)',
+                    ];
+                })
+                ->values();
         }
 
         return view('components.index', compact(
@@ -67,7 +87,102 @@ class AssessmentComponentController extends Controller
             'selectedSubject',
             'components',
             'totalWeight',
+            'copySources',
         ));
+    }
+
+    public function copyFrom(Request $request): RedirectResponse
+    {
+        $userId = Auth::id();
+
+        $validated = $request->validate([
+            'source_pair' => ['nullable', 'string', 'regex:/^\d+:\d+$/'],
+            'source_class_id' => ['required_without:source_pair', 'nullable', 'integer'],
+            'source_subject_id' => ['required_without:source_pair', 'nullable', 'integer'],
+            'target_class_id' => ['required', 'integer'],
+            'target_subject_id' => ['required', 'integer'],
+        ], [
+            'source_pair.regex' => 'Pilihan sumber bobot tidak valid.',
+        ]);
+
+        if (! empty($validated['source_pair'])) {
+            [$srcClassId, $srcSubjectId] = array_map('intval', explode(':', $validated['source_pair']));
+        } else {
+            $srcClassId = (int) $validated['source_class_id'];
+            $srcSubjectId = (int) $validated['source_subject_id'];
+        }
+
+        // Strict anti-IDOR: seluruh kelas & mapel sumber maupun tujuan wajib milik guru yang login
+        $sourceClass = Classroom::ownedBy($userId)->findOrFail($srcClassId);
+        $sourceSubject = Subject::ownedBy($userId)->findOrFail($srcSubjectId);
+        $targetClass = Classroom::ownedBy($userId)->findOrFail((int) $validated['target_class_id']);
+        $targetSubject = Subject::ownedBy($userId)->findOrFail((int) $validated['target_subject_id']);
+
+        if ($sourceClass->id === $targetClass->id && $sourceSubject->id === $targetSubject->id) {
+            return redirect()->route('components.index', [
+                'class_id' => $targetClass->id,
+                'subject_id' => $targetSubject->id,
+            ])->withErrors(['copy' => 'Kelas dan mata pelajaran sumber tidak boleh sama dengan tujuan.']);
+        }
+
+        $sourceComponents = AssessmentComponent::ownedBy($userId)
+            ->where('class_id', $sourceClass->id)
+            ->where('subject_id', $sourceSubject->id)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        if ($sourceComponents->isEmpty()) {
+            return redirect()->route('components.index', [
+                'class_id' => $targetClass->id,
+                'subject_id' => $targetSubject->id,
+            ])->withErrors(['copy' => 'Kelas/mapel sumber belum memiliki komponen bobot untuk disalin.']);
+        }
+
+        DB::beginTransaction();
+
+        try {
+            // Soft-delete komponen lama pada tujuan (Zero Data Loss)
+            AssessmentComponent::ownedBy($userId)
+                ->where('class_id', $targetClass->id)
+                ->where('subject_id', $targetSubject->id)
+                ->delete();
+
+            foreach ($sourceComponents as $index => $src) {
+                AssessmentComponent::create([
+                    'user_id' => $userId,
+                    'class_id' => $targetClass->id,
+                    'subject_id' => $targetSubject->id,
+                    'name' => $src->name,
+                    'weight_percentage' => $src->weight_percentage,
+                    'sort_order' => $index + 1,
+                ]);
+            }
+
+            $this->gradeService->recalculateForClassSubject($userId, $targetClass, $targetSubject);
+
+            AuditLogger::log(
+                $userId,
+                'COPY_COMPONENTS',
+                'Classroom',
+                $targetClass->id,
+                "Menyalin {$sourceComponents->count()} komponen bobot dari {$sourceClass->name} ({$sourceSubject->name}) ke {$targetClass->name} ({$targetSubject->name})."
+            );
+
+            DB::commit();
+        } catch (Throwable $e) {
+            DB::rollBack();
+
+            return redirect()->route('components.index', [
+                'class_id' => $targetClass->id,
+                'subject_id' => $targetSubject->id,
+            ])->withErrors(['copy' => 'Gagal menyalin pengaturan bobot. Seluruh perubahan dibatalkan.']);
+        }
+
+        return redirect()->route('components.index', [
+            'class_id' => $targetClass->id,
+            'subject_id' => $targetSubject->id,
+        ])->with('status', "Berhasil menyalin {$sourceComponents->count()} komponen bobot dari {$sourceClass->name} — {$sourceSubject->name}.");
     }
 
     public function saveBatch(Request $request): RedirectResponse

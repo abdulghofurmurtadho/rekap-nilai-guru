@@ -22,15 +22,20 @@ class GradeExportService
 {
     public function __construct(
         private readonly GradeCalculationService $gradeService,
+        private readonly ReportDescriptionService $descriptionService,
     ) {}
 
     /**
-     * Mengumpulkan seluruh data rekap nilai dan statistik kelas untuk export / print.
+     * Mengumpulkan seluruh data rekap nilai, remedial, deskripsi rapor, dan statistik kelas.
      *
      * @return array<string, mixed>
      */
-    public function buildReportData(User $user, Classroom $classroom, Subject $subject): array
-    {
+    public function buildReportData(
+        User $user,
+        Classroom $classroom,
+        Subject $subject,
+        string $topicSummary = ''
+    ): array {
         $classroom->loadMissing('academicYear');
 
         $components = AssessmentComponent::ownedBy($user->id)
@@ -68,12 +73,28 @@ class GradeExportService
             ->keyBy('student_id');
 
         $summariesMap = [];
+        $descriptionsMap = [];
+        $hasRemedialData = false;
+        $cleanTopic = trim($topicSummary);
+
         foreach ($students as $student) {
             $summary = $existingSummaries->get($student->id);
             if ($summary) {
+                $originalScore = $summary->original_score !== null
+                    ? (float) $summary->original_score
+                    : ($summary->final_score !== null ? (float) $summary->final_score : null);
+                $remedialScore = $summary->remedial_score !== null ? (float) $summary->remedial_score : null;
+                if ($remedialScore !== null) {
+                    $hasRemedialData = true;
+                }
+
                 $summariesMap[$student->id] = [
+                    'original_score' => $originalScore,
+                    'remedial_score' => $remedialScore,
+                    'remedial_rule' => $summary->remedial_rule,
                     'final_score' => $summary->final_score !== null ? (float) $summary->final_score : null,
                     'status' => $summary->status,
+                    'is_remedial_passed' => (bool) $summary->is_remedial_passed,
                 ];
             } else {
                 $summariesMap[$student->id] = $this->gradeService->calculateStudentResult(
@@ -81,6 +102,16 @@ class GradeExportService
                     $scoreMatrix[$student->id] ?? [],
                     (float) $subject->kkm,
                     (string) $subject->rounding_mode
+                );
+            }
+
+            if ($cleanTopic !== '') {
+                $descriptionsMap[$student->id] = $this->descriptionService->generate(
+                    $student->full_name,
+                    $summariesMap[$student->id]['final_score'],
+                    (float) $subject->kkm,
+                    $subject->name,
+                    $cleanTopic
                 );
             }
         }
@@ -96,17 +127,23 @@ class GradeExportService
             'students' => $students,
             'scoreMatrix' => $scoreMatrix,
             'summariesMap' => $summariesMap,
+            'descriptionsMap' => $descriptionsMap,
+            'topicSummary' => $cleanTopic,
+            'hasRemedialData' => $hasRemedialData,
             'stats' => $stats,
         ];
     }
 
-    public function exportXlsx(User $user, Classroom $classroom, Subject $subject): string
+    public function exportXlsx(User $user, Classroom $classroom, Subject $subject, string $topicSummary = ''): string
     {
-        $data = $this->buildReportData($user, $classroom, $subject);
+        $data = $this->buildReportData($user, $classroom, $subject, $topicSummary);
         $components = $data['components'];
         $students = $data['students'];
         $scoreMatrix = $data['scoreMatrix'];
         $summariesMap = $data['summariesMap'];
+        $descriptionsMap = $data['descriptionsMap'];
+        $hasRemedialData = (bool) $data['hasRemedialData'];
+        $includeDescription = $data['topicSummary'] !== '';
         $stats = $data['stats'];
         $academicYear = $data['academicYear'];
 
@@ -114,8 +151,9 @@ class GradeExportService
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Rekap Nilai');
 
-        // Total kolom: No, NIS, Nama, L/P, [komponen...], Nilai Akhir, Status
-        $totalCols = 4 + $components->count() + 2;
+        // Total kolom: No, NIS, Nama, L/P, [komponen...], [Nilai Murni, Remedial], Nilai Akhir, Status, [Deskripsi]
+        $extraCols = ($hasRemedialData ? 2 : 0) + ($includeDescription ? 1 : 0);
+        $totalCols = 4 + $components->count() + 2 + $extraCols;
         $lastColLetter = Coordinate::stringFromColumnIndex($totalCols);
 
         // Kop Identitas Sekolah
@@ -168,15 +206,32 @@ class GradeExportService
         $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$headerRow, 'Nama Siswa');
         $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$headerRow, 'L/P');
 
+        $compStartIndex = $colIdx;
         foreach ($components as $comp) {
             $label = $comp->name.' ('.rtrim(rtrim(number_format((float) $comp->weight_percentage, 2, '.', ''), '0'), '.').'%)';
             $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$headerRow, $label);
+        }
+        $compEndIndex = $colIdx - 1;
+
+        $origColIndex = null;
+        $remColIndex = null;
+        if ($hasRemedialData) {
+            $origColIndex = $colIdx;
+            $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$headerRow, 'Nilai Murni');
+            $remColIndex = $colIdx;
+            $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$headerRow, 'Nilai Remedial');
         }
 
         $finalColIndex = $colIdx;
         $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$headerRow, 'Nilai Akhir');
         $statusColIndex = $colIdx;
         $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$headerRow, 'Status KKM');
+
+        $descColIndex = null;
+        if ($includeDescription) {
+            $descColIndex = $colIdx;
+            $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$headerRow, 'Deskripsi Rapor');
+        }
 
         $sheet->getStyle("A{$headerRow}:{$lastColLetter}{$headerRow}")->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
@@ -201,7 +256,6 @@ class GradeExportService
         foreach ($students as $index => $student) {
             $colIdx = 1;
             $sheet->setCellValue(Coordinate::stringFromColumnIndex($colIdx++).$currentRow, $index + 1);
-            // Force NIS sebagai STRING agar leading zero tidak hilang
             $codeStr = (string) $student->student_code;
             $maxCodeLen = max($maxCodeLen, mb_strlen($codeStr));
             $sheet->setCellValueExplicit(
@@ -217,27 +271,41 @@ class GradeExportService
             foreach ($components as $comp) {
                 $val = $scoreMatrix[$student->id][$comp->id] ?? null;
                 $cellCoord = Coordinate::stringFromColumnIndex($colIdx++).$currentRow;
-                if ($val !== null) {
-                    $sheet->setCellValue($cellCoord, $val);
-                } else {
-                    $sheet->setCellValue($cellCoord, '-');
-                }
+                $sheet->setCellValue($cellCoord, $val !== null ? $val : '-');
             }
 
-            $summary = $summariesMap[$student->id] ?? ['final_score' => null, 'status' => 'BELUM_LENGKAP'];
+            $summary = $summariesMap[$student->id] ?? [
+                'original_score' => null,
+                'remedial_score' => null,
+                'final_score' => null,
+                'status' => 'BELUM_LENGKAP',
+                'is_remedial_passed' => false,
+            ];
+
+            if ($hasRemedialData) {
+                $origCoord = Coordinate::stringFromColumnIndex($colIdx++).$currentRow;
+                $remCoord = Coordinate::stringFromColumnIndex($colIdx++).$currentRow;
+                $sheet->setCellValue($origCoord, $summary['original_score'] !== null ? round((float) $summary['original_score'], $decimals) : '-');
+                $sheet->setCellValue($remCoord, $summary['remedial_score'] !== null ? round((float) $summary['remedial_score'], $decimals) : '-');
+            }
+
             $finalCoord = Coordinate::stringFromColumnIndex($colIdx++).$currentRow;
             $statusCoord = Coordinate::stringFromColumnIndex($colIdx++).$currentRow;
 
-            if ($summary['final_score'] !== null) {
-                $sheet->setCellValue($finalCoord, round((float) $summary['final_score'], $decimals));
-            } else {
-                $sheet->setCellValue($finalCoord, '-');
-            }
+            $sheet->setCellValue($finalCoord, $summary['final_score'] !== null ? round((float) $summary['final_score'], $decimals) : '-');
 
-            $statusLabel = str_replace('_', ' ', $summary['status']);
+            $statusLabel = ! empty($summary['is_remedial_passed'])
+                ? 'TUNTAS (REMEDIAL)'
+                : str_replace('_', ' ', $summary['status']);
             $sheet->setCellValue($statusCoord, $statusLabel);
 
-            $sheet->getRowDimension($currentRow)->setRowHeight(20);
+            if ($includeDescription) {
+                $descCoord = Coordinate::stringFromColumnIndex($colIdx++).$currentRow;
+                $descText = $descriptionsMap[$student->id]['description'] ?? '-';
+                $sheet->setCellValueExplicit($descCoord, $descText !== '' ? $descText : '-', DataType::TYPE_STRING);
+            }
+
+            $sheet->getRowDimension($currentRow)->setRowHeight($includeDescription ? 34 : 20);
             $currentRow++;
         }
 
@@ -251,7 +319,7 @@ class GradeExportService
             ],
         ]);
 
-        // Perataan isi tabel: center untuk No, NIS, L/P, nilai komponen, Nilai Akhir, Status KKM; left + indent untuk Nama Siswa
+        // Perataan isi tabel
         if ($lastDataRow > $headerRow) {
             $firstDataRow = $headerRow + 1;
             $sheet->getStyle("A{$firstDataRow}:{$lastColLetter}{$lastDataRow}")->getAlignment()
@@ -262,6 +330,14 @@ class GradeExportService
                 ->setHorizontal(Alignment::HORIZONTAL_LEFT)
                 ->setVertical(Alignment::VERTICAL_CENTER)
                 ->setIndent(1);
+
+            if ($descColIndex !== null) {
+                $descColLetter = Coordinate::stringFromColumnIndex($descColIndex);
+                $sheet->getStyle("{$descColLetter}{$firstDataRow}:{$descColLetter}{$lastDataRow}")->getAlignment()
+                    ->setHorizontal(Alignment::HORIZONTAL_LEFT)
+                    ->setVertical(Alignment::VERTICAL_CENTER)
+                    ->setWrapText(true);
+            }
         }
 
         // Ringkasan Statistik Kelas
@@ -333,20 +409,31 @@ class GradeExportService
             }
         }
 
-        // Lebar kolom proporsional dengan padding ekstra agar tidak terpotong / meluber
+        // Lebar kolom proporsional dengan padding ekstra
         $sheet->getColumnDimension('A')->setWidth(6);
         $sheet->getColumnDimension('B')->setWidth(max(15, $maxCodeLen + 4));
         $sheet->getColumnDimension('C')->setWidth(max(28, $maxNameLen + 4));
         $sheet->getColumnDimension('D')->setWidth(8);
 
-        for ($i = 5; $i < $finalColIndex; $i++) {
+        for ($i = $compStartIndex; $i <= $compEndIndex; $i++) {
             $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($i))->setWidth(18);
         }
 
-        $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($finalColIndex))->setWidth(15);
-        $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($statusColIndex))->setWidth(18);
+        if ($origColIndex !== null) {
+            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($origColIndex))->setWidth(14);
+        }
+        if ($remColIndex !== null) {
+            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($remColIndex))->setWidth(15);
+        }
 
-        // Keamanan: paksa semua sel berawalan '=' (formula injection dari nama siswa/mapel/sekolah) menjadi TEKS
+        $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($finalColIndex))->setWidth(15);
+        $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($statusColIndex))->setWidth(20);
+
+        if ($descColIndex !== null) {
+            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($descColIndex))->setWidth(44);
+        }
+
+        // Keamanan: paksa semua sel berawalan '=' (formula injection) menjadi TEKS
         foreach ($sheet->getCoordinates() as $coordinate) {
             $cell = $sheet->getCell($coordinate);
             if ($cell->getDataType() === DataType::TYPE_FORMULA) {
@@ -361,19 +448,21 @@ class GradeExportService
         return (string) ob_get_clean();
     }
 
-    public function exportCsv(User $user, Classroom $classroom, Subject $subject): string
+    public function exportCsv(User $user, Classroom $classroom, Subject $subject, string $topicSummary = ''): string
     {
-        $data = $this->buildReportData($user, $classroom, $subject);
+        $data = $this->buildReportData($user, $classroom, $subject, $topicSummary);
         $components = $data['components'];
         $students = $data['students'];
         $scoreMatrix = $data['scoreMatrix'];
         $summariesMap = $data['summariesMap'];
+        $descriptionsMap = $data['descriptionsMap'];
+        $hasRemedialData = (bool) $data['hasRemedialData'];
+        $includeDescription = $data['topicSummary'] !== '';
         $stats = $data['stats'];
         $academicYear = $data['academicYear'];
         $decimals = $this->decimalsForMode((string) $subject->rounding_mode);
 
         $handle = fopen('php://temp', 'r+');
-        // UTF-8 BOM agar Excel membaca karakter dengan rapi
         fwrite($handle, "\xEF\xBB\xBF");
 
         $yearText = $academicYear ? "{$academicYear->year_label} ({$academicYear->semester})" : '-';
@@ -388,8 +477,15 @@ class GradeExportService
         foreach ($components as $comp) {
             $headers[] = $this->csvSafe($comp->name).' ('.rtrim(rtrim(number_format((float) $comp->weight_percentage, 2, '.', ''), '0'), '.').'%)';
         }
+        if ($hasRemedialData) {
+            $headers[] = 'Nilai Murni';
+            $headers[] = 'Nilai Remedial';
+        }
         $headers[] = 'Nilai Akhir';
         $headers[] = 'Status KKM';
+        if ($includeDescription) {
+            $headers[] = 'Deskripsi Rapor';
+        }
         fputcsv($handle, $headers);
 
         foreach ($students as $index => $student) {
@@ -405,9 +501,26 @@ class GradeExportService
                 $row[] = $val !== null ? $val : '';
             }
 
-            $summary = $summariesMap[$student->id] ?? ['final_score' => null, 'status' => 'BELUM_LENGKAP'];
+            $summary = $summariesMap[$student->id] ?? [
+                'original_score' => null,
+                'remedial_score' => null,
+                'final_score' => null,
+                'status' => 'BELUM_LENGKAP',
+                'is_remedial_passed' => false,
+            ];
+
+            if ($hasRemedialData) {
+                $row[] = $summary['original_score'] !== null ? number_format((float) $summary['original_score'], $decimals, '.', '') : '';
+                $row[] = $summary['remedial_score'] !== null ? number_format((float) $summary['remedial_score'], $decimals, '.', '') : '';
+            }
+
             $row[] = $summary['final_score'] !== null ? number_format((float) $summary['final_score'], $decimals, '.', '') : '';
-            $row[] = $summary['status'];
+            $row[] = ! empty($summary['is_remedial_passed']) ? 'TUNTAS (REMEDIAL)' : $summary['status'];
+
+            if ($includeDescription) {
+                $row[] = $this->csvSafe((string) ($descriptionsMap[$student->id]['description'] ?? ''));
+            }
+
             fputcsv($handle, $row);
         }
 

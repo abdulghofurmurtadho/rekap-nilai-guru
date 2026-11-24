@@ -10,12 +10,34 @@
         </div>
 
         @if ($selectedClass && $selectedSubject)
-            <a href="{{ route('components.index', ['class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id]) }}"
-               class="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                <span>Atur Bobot Komponen</span>
-            </a>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <a href="{{ route('reports.index', ['academic_year_id' => $selectedClass->academic_year_id, 'class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id]) }}"
+                   class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100">
+                    <span>Deskripsi Rapor &amp; Export</span>
+                </a>
+                <a href="{{ route('components.index', ['class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id]) }}"
+                   class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                    <span>Atur Bobot Komponen</span>
+                </a>
+            </div>
         @endif
     </div>
+
+    @if (session('status'))
+        <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            {{ session('status') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     {{-- Toast pemberitahuan simpan / error jaringan --}}
     <div id="grade-toast" class="hidden mb-4 rounded-lg border px-4 py-3 text-sm font-medium" role="status" aria-live="polite"></div>
@@ -163,6 +185,31 @@
             </div>
         </div>
 
+        {{-- Bar Isi Nilai Massal (tersembunyi sampai tombol "Isi Kosong" diklik) --}}
+        <div id="bulk-fill-bar" class="hidden mb-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-sm text-indigo-950">
+                <span class="font-semibold">Isi Nilai Massal:</span>
+                <span id="bulk-fill-label" class="text-indigo-800"></span>
+                <input type="number"
+                       id="bulk-fill-input"
+                       min="0"
+                       max="100"
+                       step="0.01"
+                       placeholder="0 - 100"
+                       class="w-24 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-sm font-mono focus:border-indigo-600 focus:outline-none">
+                <button type="button"
+                        id="bulk-fill-apply-btn"
+                        class="rounded-lg bg-indigo-700 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-800 cursor-pointer">
+                    Terapkan ke Sel Kosong
+                </button>
+            </div>
+            <button type="button"
+                    id="bulk-fill-close-btn"
+                    class="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+                Tutup
+            </button>
+        </div>
+
         {{-- Matriks Tabel Spreadsheet --}}
         <section class="rounded-xl border border-slate-200 bg-white overflow-hidden">
             <div class="overflow-x-auto">
@@ -173,19 +220,36 @@
                             <th class="px-3 py-3 border-r border-slate-200 w-28">NIS</th>
                             <th class="px-3 py-3 border-r border-slate-200 min-w-48">Nama Siswa</th>
                             @foreach ($components as $comp)
-                                <th class="px-2 py-3 border-r border-slate-200 text-center min-w-28">
+                                <th class="px-2 py-2.5 border-r border-slate-200 text-center min-w-28">
                                     <div>{{ $comp->name }}</div>
                                     <div class="text-[11px] font-normal text-indigo-700">({{ number_format((float) $comp->weight_percentage, 0) }}%)</div>
+                                    @if ($weightValid && $students->isNotEmpty())
+                                        <button type="button"
+                                                data-bulk-fill-btn="{{ $comp->id }}"
+                                                data-component-name="{{ $comp->name }}"
+                                                class="mt-1 inline-block rounded border border-indigo-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold normal-case text-indigo-700 hover:bg-indigo-50 cursor-pointer">
+                                            Isi Kosong
+                                        </button>
+                                    @endif
                                 </th>
                             @endforeach
                             <th class="px-3 py-3 border-r border-slate-200 text-center w-28 bg-indigo-50/70">Nilai Akhir</th>
-                            <th class="px-3 py-3 text-center w-32 bg-indigo-50/70">Status KKM</th>
+                            <th class="px-3 py-3 text-center w-44 bg-indigo-50/70">Status KKM &amp; Remedial</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
                         @forelse ($students as $rowIdx => $student)
                             @php
-                                $summary = $summariesMap[$student->id] ?? ['final_score' => null, 'status' => 'BELUM_LENGKAP'];
+                                $summary = $summariesMap[$student->id] ?? [
+                                    'original_score' => null,
+                                    'remedial_score' => null,
+                                    'remedial_rule' => $selectedSubject->remedial_rule ?? 'cap_kkm',
+                                    'final_score' => null,
+                                    'status' => 'BELUM_LENGKAP',
+                                    'is_remedial_passed' => false,
+                                ];
+                                $decimals = $selectedSubject->rounding_mode === 'nearest_int' ? 0 : ($selectedSubject->rounding_mode === 'decimal_1' ? 1 : 2);
+                                $needsRemedialOption = $summary['original_score'] !== null && (float) $summary['original_score'] < (float) $selectedSubject->kkm;
                             @endphp
                             <tr data-student-id="{{ $student->id }}" class="hover:bg-slate-50/70">
                                 <td class="px-3 py-2 border-r border-slate-200 text-center text-xs text-slate-500">{{ $rowIdx + 1 }}</td>
@@ -211,16 +275,61 @@
                                     </td>
                                 @endforeach
 
-                                <td class="px-3 py-2 border-r border-slate-200 text-center font-mono font-bold text-slate-900 bg-slate-50/60 final-score-cell">
-                                    {{ $summary['final_score'] !== null ? number_format((float) $summary['final_score'], $selectedSubject->rounding_mode === 'nearest_int' ? 0 : ($selectedSubject->rounding_mode === 'decimal_1' ? 1 : 2)) : '-' }}
+                                <td class="px-3 py-2 border-r border-slate-200 text-center font-mono bg-slate-50/60">
+                                    <div class="font-bold text-slate-900 final-score-cell">
+                                        {{ $summary['final_score'] !== null ? number_format((float) $summary['final_score'], $decimals) : '-' }}
+                                    </div>
+                                    @if ($summary['remedial_score'] !== null)
+                                        <div class="text-[10px] text-slate-500">
+                                            Asli: {{ number_format((float) $summary['original_score'], $decimals) }} &middot; Rem: {{ number_format((float) $summary['remedial_score'], $decimals) }}
+                                        </div>
+                                    @endif
                                 </td>
-                                <td class="px-3 py-2 text-center bg-slate-50/60 status-cell">
-                                    @if ($summary['status'] === 'TUNTAS')
-                                        <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">TUNTAS</span>
-                                    @elseif ($summary['status'] === 'REMEDIAL')
-                                        <span class="inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">REMEDIAL</span>
-                                    @else
-                                        <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">BELUM LENGKAP</span>
+                                <td class="px-3 py-2 text-center bg-slate-50/60">
+                                    <div class="status-cell">
+                                        @if (! empty($summary['is_remedial_passed']))
+                                            <span class="inline-flex rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-800">TUNTAS (REMEDIAL)</span>
+                                        @elseif ($summary['status'] === 'TUNTAS')
+                                            <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">TUNTAS</span>
+                                        @elseif ($summary['status'] === 'REMEDIAL')
+                                            <span class="inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">REMEDIAL</span>
+                                        @else
+                                            <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">BELUM LENGKAP</span>
+                                        @endif
+                                    </div>
+
+                                    @if ($needsRemedialOption)
+                                        <details class="mt-1.5 text-left inline-block">
+                                            <summary class="list-none text-[11px] font-semibold text-indigo-700 hover:underline cursor-pointer text-center">
+                                                {{ $summary['remedial_score'] !== null ? 'Ubah Remedial' : '+ Input Remedial' }}
+                                            </summary>
+                                            <form method="POST" action="{{ route('grades.remedial.save') }}" class="mt-2 p-2.5 rounded-lg border border-slate-200 bg-white shadow-xs w-52 space-y-2">
+                                                @csrf
+                                                <input type="hidden" name="class_id" value="{{ $selectedClass->id }}">
+                                                <input type="hidden" name="subject_id" value="{{ $selectedSubject->id }}">
+                                                <input type="hidden" name="student_id" value="{{ $student->id }}">
+                                                <div class="text-[11px] text-slate-500">
+                                                    Nilai Murni: <strong class="text-slate-800">{{ number_format((float) $summary['original_score'], $decimals) }}</strong> (KKM {{ number_format((float) $selectedSubject->kkm, 0) }})
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-medium text-slate-700 mb-0.5">Nilai Remedial (0–100)</label>
+                                                    <input type="number" name="remedial_score" step="0.01" min="0" max="100"
+                                                           value="{{ $summary['remedial_score'] !== null ? $summary['remedial_score'] : '' }}"
+                                                           placeholder="Kosongkan untuk reset"
+                                                           class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-mono">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-medium text-slate-700 mb-0.5">Aturan Perhitungan</label>
+                                                    <select name="remedial_rule" class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs">
+                                                        <option value="cap_kkm" @selected(($summary['remedial_rule'] ?? 'cap_kkm') === 'cap_kkm')>Mentok KKM ({{ number_format((float) $selectedSubject->kkm, 0) }})</option>
+                                                        <option value="highest" @selected(($summary['remedial_rule'] ?? '') === 'highest')>Ambil Nilai Tertinggi</option>
+                                                    </select>
+                                                </div>
+                                                <button type="submit" class="w-full rounded bg-indigo-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-800 cursor-pointer">
+                                                    Simpan Remedial
+                                                </button>
+                                            </form>
+                                        </details>
                                     @endif
                                 </td>
                             </tr>
@@ -507,6 +616,70 @@
                             saveBtn.textContent = originalText;
                         }
                     });
+
+                    // Fitur 4: Isi Nilai Massal pada sel kosong per kolom komponen
+                    const bulkBar = document.getElementById('bulk-fill-bar');
+                    const bulkLabel = document.getElementById('bulk-fill-label');
+                    const bulkInput = document.getElementById('bulk-fill-input');
+                    const bulkApplyBtn = document.getElementById('bulk-fill-apply-btn');
+                    const bulkCloseBtn = document.getElementById('bulk-fill-close-btn');
+                    let activeBulkComponentId = null;
+
+                    table.querySelectorAll('[data-bulk-fill-btn]').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            activeBulkComponentId = btn.dataset.bulkFillBtn;
+                            if (bulkLabel) {
+                                bulkLabel.textContent = `Kolom "${btn.dataset.componentName || ''}" — isi semua sel kosong dengan angka:`;
+                            }
+                            if (bulkBar) {
+                                bulkBar.classList.remove('hidden');
+                            }
+                            if (bulkInput) {
+                                bulkInput.value = '';
+                                bulkInput.focus();
+                            }
+                        });
+                    });
+
+                    if (bulkCloseBtn && bulkBar) {
+                        bulkCloseBtn.addEventListener('click', () => {
+                            bulkBar.classList.add('hidden');
+                            activeBulkComponentId = null;
+                        });
+                    }
+
+                    if (bulkApplyBtn && bulkInput) {
+                        bulkApplyBtn.addEventListener('click', () => {
+                            if (!activeBulkComponentId) return;
+                            const raw = bulkInput.value.trim().replace(',', '.');
+                            const num = parseFloat(raw);
+                            if (raw === '' || Number.isNaN(num) || num < 0 || num > 100) {
+                                showToast('Masukkan angka valid antara 0 sampai 100 untuk isi massal.', 'error');
+                                return;
+                            }
+
+                            let filledCount = 0;
+                            cells.forEach((cell) => {
+                                if (cell.dataset.componentId === activeBulkComponentId && cell.value.trim() === '') {
+                                    cell.value = raw;
+                                    validateCell(cell);
+                                    filledCount++;
+                                }
+                            });
+
+                            if (filledCount > 0) {
+                                setUnsavedState(true);
+                                persistDraft();
+                                showToast(`Berhasil mengisi ${filledCount} sel kosong dengan nilai ${raw} (tersimpan di draf lokal — klik "Simpan Semua Nilai" untuk menyimpan ke server).`, 'warning');
+                            } else {
+                                showToast('Tidak ada sel kosong pada kolom ini.', 'warning');
+                            }
+
+                            if (bulkBar) {
+                                bulkBar.classList.add('hidden');
+                            }
+                        });
+                    }
 
                     restoreDraftIfExists();
                 });

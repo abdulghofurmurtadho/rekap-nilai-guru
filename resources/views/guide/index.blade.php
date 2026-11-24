@@ -179,6 +179,47 @@
         </article>
     </section>
 
+    {{-- Bagian 5 Tips Fitur Praktis --}}
+    <section class="mb-8 rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 sm:p-6">
+        <div class="mb-4">
+            <h2 class="text-base font-bold text-slate-900">5 Fitur Praktis untuk Menghemat Waktu Guru</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Manfaatkan fitur pintasan berikut agar pekerjaan administrasi nilai jauh lebih cepat.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
+            <div class="rounded-lg border border-slate-200 bg-white p-4">
+                <h3 class="font-semibold text-slate-900">1. Generator Deskripsi Rapor Otomatis</h3>
+                <p class="mt-1 text-xs text-slate-600 leading-relaxed">
+                    Di menu <a href="{{ route('reports.index') }}" class="font-semibold text-indigo-700 underline">Export &amp; Laporan</a>, ketik ringkasan materi pokok (mis. <em>"operasi hitung bilangan bulat"</em>) lalu klik <strong>Buat Deskripsi</strong>. Tinggal klik <strong>Salin Teks</strong> di sebelah nama siswa untuk ditempel ke e-Rapor.
+                </p>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-white p-4">
+                <h3 class="font-semibold text-slate-900">2. Pencatatan Nilai Remedial Tanpa Hapus Nilai Asli</h3>
+                <p class="mt-1 text-xs text-slate-600 leading-relaxed">
+                    Untuk siswa berstatus <strong>REMEDIAL</strong> di tabel <a href="{{ route('grades.index') }}" class="font-semibold text-indigo-700 underline">Input Nilai</a>, klik <strong>+ Input Remedial</strong> lalu pilih aturan <em>Mentok KKM</em> atau <em>Ambil Nilai Tertinggi</em>. Nilai murni tetap tersimpan sebagai bukti histori.
+                </p>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-white p-4">
+                <h3 class="font-semibold text-slate-900">3. Salin Pengaturan Bobot dari Kelas Lain</h3>
+                <p class="mt-1 text-xs text-slate-600 leading-relaxed">
+                    Mengajar beberapa kelas paralel (7-A, 7-B, 7-C)? Buka menu <a href="{{ route('components.index') }}" class="font-semibold text-indigo-700 underline">Bobot Penilaian</a> lalu gunakan panel <strong>Salin Komponen &amp; Bobot dari Kelas Lain</strong> agar tidak mengetik ulang.
+                </p>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-white p-4">
+                <h3 class="font-semibold text-slate-900">4. Isi Nilai Massal untuk Sel Kosong</h3>
+                <p class="mt-1 text-xs text-slate-600 leading-relaxed">
+                    Di header kolom komponen pada halaman <a href="{{ route('grades.index') }}" class="font-semibold text-indigo-700 underline">Input Nilai</a>, klik tombol kecil <strong>Isi Kosong</strong> untuk mengisi satu angka (0–100) ke semua kotak yang masih kosong sekaligus tanpa menimpa nilai yang sudah ada.
+                </p>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-white p-4 md:col-span-2">
+                <h3 class="font-semibold text-slate-900">5. Salin Daftar Siswa ke Kelas / Semester Baru</h3>
+                <p class="mt-1 text-xs text-slate-600 leading-relaxed">
+                    Saat berganti semester (misalnya Ganjil ke Genap), buat kelas barunya lalu buka <a href="{{ route('students.index') }}" class="font-semibold text-indigo-700 underline">Data Siswa</a> dan pakai panel <strong>Salin Siswa dari Kelas Sebelumnya</strong>. Seluruh siswa aktif langsung tersalin rapi tanpa duplikasi.
+                </p>
+            </div>
+        </div>
+    </section>
+
     {{-- Bagian Tanya Jawab & Solusi Cepat --}}
     <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
         <div class="mb-4">

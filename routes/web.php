@@ -68,6 +68,7 @@ Route::middleware('auth')->group(function (): void {
     // Data Master: Siswa
     Route::get('/students', [StudentController::class, 'index'])->name('students.index');
     Route::post('/students', [StudentController::class, 'store'])->name('students.store');
+    Route::post('/students/copy', [StudentController::class, 'copyFromClass'])->name('students.copy');
     Route::put('/students/{student}', [StudentController::class, 'update'])->name('students.update');
     Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
 
@@ -78,9 +79,11 @@ Route::middleware('auth')->group(function (): void {
     // Modul Penilaian: Komponen Bobot & Matriks Input Nilai
     Route::get('/components', [AssessmentComponentController::class, 'index'])->name('components.index');
     Route::post('/components/batch', [AssessmentComponentController::class, 'saveBatch'])->name('components.save-batch');
+    Route::post('/components/copy', [AssessmentComponentController::class, 'copyFrom'])->name('components.copy');
 
     Route::get('/grades', [GradeController::class, 'index'])->name('grades.index');
     Route::post('/grades/save', [GradeController::class, 'saveScores'])->name('grades.save');
+    Route::post('/grades/remedial', [GradeController::class, 'saveRemedial'])->name('grades.remedial.save');
 
     // Modul Pelaporan: Export Excel/CSV & Print View (A4/F4)
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');

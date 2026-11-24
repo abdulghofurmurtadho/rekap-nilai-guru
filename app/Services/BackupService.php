@@ -288,6 +288,9 @@ class BackupService
                     'code' => $row['code'] ?? null,
                     'kkm' => $row['kkm'] ?? 75.00,
                     'rounding_mode' => $row['rounding_mode'] ?? 'decimal_2',
+                    'remedial_rule' => in_array($row['remedial_rule'] ?? 'cap_kkm', ['cap_kkm', 'highest'], true)
+                        ? ($row['remedial_rule'] ?? 'cap_kkm')
+                        : 'cap_kkm',
                 ]);
                 if (! empty($row['deleted_at'])) {
                     $newRecord->delete();
@@ -364,8 +367,12 @@ class BackupService
                     'student_id' => $studentIdMap[$row['student_id']],
                     'subject_id' => $subjectIdMap[$row['subject_id']],
                     'academic_year_id' => $yearIdMap[$row['academic_year_id']],
+                    'original_score' => $row['original_score'] ?? null,
+                    'remedial_score' => $row['remedial_score'] ?? null,
+                    'remedial_rule' => in_array($row['remedial_rule'] ?? null, ['cap_kkm', 'highest'], true) ? $row['remedial_rule'] : null,
                     'final_score' => $row['final_score'],
                     'status' => $row['status'] ?? 'BELUM_LENGKAP',
+                    'is_remedial_passed' => (bool) ($row['is_remedial_passed'] ?? false),
                     'calculated_at' => now(),
                 ]);
                 $counts['grade_summaries']++;

@@ -62,6 +62,16 @@
             Pilih Tahun Ajaran, Kelas, dan Mata Pelajaran terlebih dahulu untuk melihat pratinjau laporan.
         </div>
     @else
+        @php
+            $exportParams = [
+                'class_id' => $selectedClass->id,
+                'subject_id' => $selectedSubject->id,
+            ];
+            if ($topicSummary !== '') {
+                $exportParams['topic'] = $topicSummary;
+            }
+        @endphp
+
         {{-- Tombol Aksi Export & Print --}}
         <section class="mb-6 rounded-xl border border-slate-200 bg-white p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
@@ -77,25 +87,54 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('reports.export.excel', ['class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id]) }}"
+                <a href="{{ route('reports.export.excel', $exportParams) }}"
                    class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800">
                     <span>Unduh Excel (.xlsx)</span>
                 </a>
-                <a href="{{ route('reports.export.csv', ['class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id]) }}"
+                <a href="{{ route('reports.export.csv', $exportParams) }}"
                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
                     <span>Unduh CSV (.csv)</span>
                 </a>
-                <a href="{{ route('reports.print', ['class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id, 'paper' => 'A4']) }}"
+                <a href="{{ route('reports.print', array_merge($exportParams, ['paper' => 'A4'])) }}"
                    target="_blank"
                    class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-800">
                     <span>Print View (A4)</span>
                 </a>
-                <a href="{{ route('reports.print', ['class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id, 'paper' => 'F4']) }}"
+                <a href="{{ route('reports.print', array_merge($exportParams, ['paper' => 'F4'])) }}"
                    target="_blank"
                    class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100">
                     <span>Print View (F4)</span>
                 </a>
             </div>
+        </section>
+
+        {{-- Panel Generator Deskripsi Rapor Otomatis (Rule-Based & Ringan) --}}
+        <section class="mb-6 rounded-xl border border-indigo-200 bg-indigo-50/40 p-5">
+            <h2 class="text-sm font-semibold text-slate-900">Generator Deskripsi Rapor Otomatis</h2>
+            <p class="text-xs text-slate-600 mt-0.5 mb-3">
+                Masukkan ringkasan materi pokok/kompetensi yang dipelajari. Sistem otomatis merangkai deskripsi rapor baku untuk tiap siswa (Sangat Baik &ge; 90, Baik &ge; KKM+5, Cukup &ge; KKM, Perlu Bimbingan &lt; KKM) yang siap disalin ke e-Rapor atau ikut tercetak/terekspor.
+            </p>
+            <form method="GET" action="{{ route('reports.index') }}" class="flex flex-col sm:flex-row gap-2.5">
+                <input type="hidden" name="academic_year_id" value="{{ $selectedYearId }}">
+                <input type="hidden" name="class_id" value="{{ $selectedClass->id }}">
+                <input type="hidden" name="subject_id" value="{{ $selectedSubject->id }}">
+                <input type="text"
+                       name="topic"
+                       value="{{ $topicSummary }}"
+                       maxlength="300"
+                       placeholder="Contoh: operasi hitung bilangan bulat dan pecahan"
+                       class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                <button type="submit"
+                        class="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 cursor-pointer">
+                    Buat Deskripsi
+                </button>
+                @if ($topicSummary !== '')
+                    <a href="{{ route('reports.index', ['academic_year_id' => $selectedYearId, 'class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id]) }}"
+                       class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 text-center">
+                        Reset
+                    </a>
+                @endif
+            </form>
         </section>
 
         {{-- Pratinjau Tabel Rekap --}}
@@ -112,15 +151,23 @@
                                     {{ $comp->name }} ({{ number_format((float) $comp->weight_percentage, 0) }}%)
                                 </th>
                             @endforeach
+                            @if ($report['hasRemedialData'])
+                                <th class="px-3 py-3 text-center">Murni</th>
+                                <th class="px-3 py-3 text-center">Remedial</th>
+                            @endif
                             <th class="px-3 py-3 text-center">Nilai Akhir</th>
                             <th class="px-3 py-3 text-center">Status</th>
+                            @if ($topicSummary !== '')
+                                <th class="px-3 py-3 min-w-72">Deskripsi Rapor (e-Rapor)</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($report['students'] as $idx => $student)
                             @php
-                                $summary = $report['summariesMap'][$student->id] ?? ['final_score' => null, 'status' => 'BELUM_LENGKAP'];
+                                $summary = $report['summariesMap'][$student->id] ?? ['original_score' => null, 'remedial_score' => null, 'final_score' => null, 'status' => 'BELUM_LENGKAP', 'is_remedial_passed' => false];
                                 $decimals = $selectedSubject->rounding_mode === 'nearest_int' ? 0 : ($selectedSubject->rounding_mode === 'decimal_1' ? 1 : 2);
+                                $descItem = $report['descriptionsMap'][$student->id] ?? ['predicate' => '-', 'description' => ''];
                             @endphp
                             <tr class="hover:bg-slate-50/70">
                                 <td class="px-3 py-2.5 text-center text-xs text-slate-500">{{ $idx + 1 }}</td>
@@ -132,11 +179,21 @@
                                         {{ $val !== null ? rtrim(rtrim(number_format($val, 2, '.', ''), '0'), '.') : '-' }}
                                     </td>
                                 @endforeach
+                                @if ($report['hasRemedialData'])
+                                    <td class="px-3 py-2.5 text-center font-mono text-xs text-slate-600">
+                                        {{ $summary['original_score'] !== null ? number_format((float) $summary['original_score'], $decimals) : '-' }}
+                                    </td>
+                                    <td class="px-3 py-2.5 text-center font-mono text-xs text-indigo-700">
+                                        {{ $summary['remedial_score'] !== null ? number_format((float) $summary['remedial_score'], $decimals) : '-' }}
+                                    </td>
+                                @endif
                                 <td class="px-3 py-2.5 text-center font-mono font-bold text-slate-900">
                                     {{ $summary['final_score'] !== null ? number_format((float) $summary['final_score'], $decimals) : '-' }}
                                 </td>
                                 <td class="px-3 py-2.5 text-center">
-                                    @if ($summary['status'] === 'TUNTAS')
+                                    @if (! empty($summary['is_remedial_passed']))
+                                        <span class="inline-flex rounded-full bg-teal-100 px-2 py-0.5 text-xs font-semibold text-teal-800">TUNTAS (REMEDIAL)</span>
+                                    @elseif ($summary['status'] === 'TUNTAS')
                                         <span class="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">TUNTAS</span>
                                     @elseif ($summary['status'] === 'REMEDIAL')
                                         <span class="inline-flex rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800">REMEDIAL</span>
@@ -144,10 +201,26 @@
                                         <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">BELUM LENGKAP</span>
                                     @endif
                                 </td>
+                                @if ($topicSummary !== '')
+                                    <td class="px-3 py-2.5 text-xs text-slate-700">
+                                        @if ($descItem['description'] !== '')
+                                            <div class="flex items-start justify-between gap-2">
+                                                <p class="leading-relaxed">{{ $descItem['description'] }}</p>
+                                                <button type="button"
+                                                        data-copy-text="{{ $descItem['description'] }}"
+                                                        class="shrink-0 rounded border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-100 cursor-pointer">
+                                                    Salin Teks
+                                                </button>
+                                            </div>
+                                        @else
+                                            <span class="text-slate-400 italic">Nilai belum lengkap</span>
+                                        @endif
+                                    </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="{{ $report['components']->count() + 5 }}" class="px-4 py-8 text-center text-slate-500">
+                                <td colspan="{{ $report['components']->count() + 5 + ($report['hasRemedialData'] ? 2 : 0) + ($topicSummary !== '' ? 1 : 0) }}" class="px-4 py-8 text-center text-slate-500">
                                     Belum ada data siswa di kelas ini.
                                 </td>
                             </tr>

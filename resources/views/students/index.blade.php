@@ -109,6 +109,52 @@
     </section>
 
     {{-- Filter & Pencarian --}}
+    @if ($classes->count() >= 2)
+        <section class="mb-6 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
+            <form method="POST"
+                  action="{{ route('students.copy') }}"
+                  data-confirm="Salin seluruh siswa aktif dari kelas sumber ke kelas tujuan? Siswa dengan NIS/kode yang sudah ada di kelas tujuan akan dilewati otomatis."
+                  class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                @csrf
+                <div class="sm:col-span-5">
+                    <label for="copy_source_class_id" class="block text-xs font-semibold text-indigo-950 mb-1">
+                        Salin Siswa dari Kelas Sebelumnya (Sumber)
+                    </label>
+                    <select id="copy_source_class_id" name="source_class_id" required
+                            class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                        <option value="">-- Pilih Kelas Sumber --</option>
+                        @foreach ($classes as $class)
+                            <option value="{{ $class->id }}">
+                                {{ $class->name }} @if ($class->academicYear) ({{ $class->academicYear->year_label }} {{ $class->academicYear->semester }}) @endif
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="sm:col-span-5">
+                    <label for="copy_target_class_id" class="block text-xs font-semibold text-indigo-950 mb-1">
+                        Ke Kelas Tujuan (Baru / Semester Baru)
+                    </label>
+                    <select id="copy_target_class_id" name="target_class_id" required
+                            class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                        @foreach ($classes as $class)
+                            <option value="{{ $class->id }}" @selected((string) $selectedClassId === (string) $class->id)>
+                                {{ $class->name }} @if ($class->academicYear) ({{ $class->academicYear->year_label }} {{ $class->academicYear->semester }}) @endif
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <button type="submit"
+                            class="w-full rounded-lg bg-indigo-700 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-800 cursor-pointer">
+                        Salin Siswa
+                    </button>
+                </div>
+            </form>
+        </section>
+    @endif
+
     <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <form method="GET" action="{{ route('students.index') }}" class="flex flex-wrap items-center gap-2">
             <select name="class_id" onchange="this.form.submit()"

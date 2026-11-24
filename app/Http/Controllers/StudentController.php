@@ -9,6 +9,7 @@ use App\Services\StudentCodeGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -178,5 +179,91 @@ class StudentController extends Controller
 
         return redirect()->route('students.index', ['class_id' => $classId])
             ->with('status', "Siswa {$label} dipindahkan ke Tong Sampah.");
+    }
+
+    public function copyFromClass(Request $request): RedirectResponse
+    {
+        $userId = Auth::id();
+
+        $validated = $request->validate([
+            'source_class_id' => ['required', 'integer'],
+            'target_class_id' => ['required', 'integer', 'different:source_class_id'],
+        ], [
+            'source_class_id.required' => 'Pilih kelas sumber terlebih dahulu.',
+            'target_class_id.required' => 'Pilih kelas tujuan terlebih dahulu.',
+            'target_class_id.different' => 'Kelas sumber dan kelas tujuan tidak boleh sama.',
+        ]);
+
+        // Strict anti-IDOR: pastikan kedua kelas milik guru yang login & tidak di Tong Sampah
+        $sourceClass = Classroom::ownedBy($userId)->findOrFail((int) $validated['source_class_id']);
+        $targetClass = Classroom::ownedBy($userId)->findOrFail((int) $validated['target_class_id']);
+
+        $sourceStudents = Student::ownedBy($userId)
+            ->where('class_id', $sourceClass->id)
+            ->where('status', 'active')
+            ->orderBy('full_name')
+            ->get();
+
+        if ($sourceStudents->isEmpty()) {
+            return redirect()->route('students.index', ['class_id' => $targetClass->id])
+                ->withErrors(['copy' => "Tidak ada siswa berstatus aktif pada kelas {$sourceClass->name}."]);
+        }
+
+        $existingTargetCodes = Student::ownedBy($userId)
+            ->where('class_id', $targetClass->id)
+            ->pluck('student_code')
+            ->map(fn ($code) => trim((string) $code))
+            ->flip()
+            ->all();
+
+        $copiedCount = 0;
+        $skippedCount = 0;
+
+        DB::transaction(function () use (
+            $userId,
+            $sourceClass,
+            $targetClass,
+            $sourceStudents,
+            $existingTargetCodes,
+            &$copiedCount,
+            &$skippedCount
+        ): void {
+            foreach ($sourceStudents as $student) {
+                $code = trim((string) $student->student_code);
+                if (isset($existingTargetCodes[$code])) {
+                    $skippedCount++;
+
+                    continue;
+                }
+
+                Student::create([
+                    'user_id' => $userId,
+                    'class_id' => $targetClass->id,
+                    'student_code' => $code,
+                    'full_name' => $student->full_name,
+                    'gender' => $student->gender,
+                    'status' => 'active',
+                ]);
+
+                $existingTargetCodes[$code] = true;
+                $copiedCount++;
+            }
+
+            AuditLogger::log(
+                $userId,
+                'COPY_STUDENTS',
+                'Classroom',
+                $targetClass->id,
+                "Menyalin {$copiedCount} siswa aktif dari {$sourceClass->name} ke {$targetClass->name} ({$skippedCount} dilewati karena kode sudah ada)."
+            );
+        });
+
+        $message = "Berhasil menyalin {$copiedCount} siswa dari {$sourceClass->name} ke {$targetClass->name}.";
+        if ($skippedCount > 0) {
+            $message .= " ({$skippedCount} siswa dilewati karena NIS/kode sudah ada di kelas tujuan.)";
+        }
+
+        return redirect()->route('students.index', ['class_id' => $targetClass->id])
+            ->with('status', $message);
     }
 }

@@ -17,15 +17,22 @@ class GradeSummary extends Model
         'student_id',
         'subject_id',
         'academic_year_id',
+        'original_score',
+        'remedial_score',
+        'remedial_rule',
         'final_score',
         'status',
+        'is_remedial_passed',
         'calculated_at',
     ];
 
     protected function casts(): array
     {
         return [
+            'original_score' => 'decimal:2',
+            'remedial_score' => 'decimal:2',
             'final_score' => 'decimal:2',
+            'is_remedial_passed' => 'boolean',
             'calculated_at' => 'datetime',
         ];
     }

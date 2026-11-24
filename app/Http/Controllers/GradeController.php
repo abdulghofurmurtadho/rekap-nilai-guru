@@ -108,8 +108,14 @@ class GradeController extends Controller
                 $summary = $existingSummaries->get($student->id);
                 if ($summary) {
                     $summariesMap[$student->id] = [
+                        'original_score' => $summary->original_score !== null
+                            ? (float) $summary->original_score
+                            : ($summary->final_score !== null ? (float) $summary->final_score : null),
+                        'remedial_score' => $summary->remedial_score !== null ? (float) $summary->remedial_score : null,
+                        'remedial_rule' => $summary->remedial_rule ?? ($selectedSubject->remedial_rule ?? 'cap_kkm'),
                         'final_score' => $summary->final_score !== null ? (float) $summary->final_score : null,
                         'status' => $summary->status,
+                        'is_remedial_passed' => (bool) $summary->is_remedial_passed,
                     ];
                 } else {
                     $summariesMap[$student->id] = $this->gradeService->calculateStudentResult(
@@ -290,5 +296,106 @@ class GradeController extends Controller
                 'message' => 'Terjadi kesalahan saat menyimpan ke server. Seluruh transaksi dibatalkan, draf lokal Anda tetap aman.',
             ], 500);
         }
+    }
+
+    public function saveRemedial(Request $request): \Illuminate\Http\RedirectResponse
+    {
+        $userId = Auth::id();
+
+        $validated = $request->validate([
+            'class_id' => ['required', 'integer'],
+            'subject_id' => ['required', 'integer'],
+            'student_id' => ['required', 'integer'],
+            'remedial_score' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'remedial_rule' => ['required', 'in:cap_kkm,highest'],
+        ], [
+            'remedial_score.min' => 'Nilai remedial minimal 0.',
+            'remedial_score.max' => 'Nilai remedial maksimal 100.',
+        ]);
+
+        // Strict anti-IDOR
+        $classroom = Classroom::ownedBy($userId)->findOrFail((int) $validated['class_id']);
+        $subject = Subject::ownedBy($userId)->findOrFail((int) $validated['subject_id']);
+        $student = Student::ownedBy($userId)
+            ->where('class_id', $classroom->id)
+            ->findOrFail((int) $validated['student_id']);
+
+        $summary = GradeSummary::ownedBy($userId)
+            ->where('student_id', $student->id)
+            ->where('subject_id', $subject->id)
+            ->where('academic_year_id', $classroom->academic_year_id)
+            ->first();
+
+        if (! $summary || ($summary->original_score === null && $summary->final_score === null)) {
+            return redirect()->route('grades.index', [
+                'academic_year_id' => $classroom->academic_year_id,
+                'class_id' => $classroom->id,
+                'subject_id' => $subject->id,
+            ])->withErrors(['remedial' => 'Simpan nilai komponen lengkap siswa terlebih dahulu sebelum mencatat nilai remedial.']);
+        }
+
+        $originalScore = $summary->original_score !== null
+            ? (float) $summary->original_score
+            : (float) $summary->final_score;
+
+        if ($originalScore >= (float) $subject->kkm) {
+            return redirect()->route('grades.index', [
+                'academic_year_id' => $classroom->academic_year_id,
+                'class_id' => $classroom->id,
+                'subject_id' => $subject->id,
+            ])->withErrors(['remedial' => "Siswa {$student->full_name} sudah Tuntas (nilai murni {$originalScore} >= KKM {$subject->kkm})."]);
+        }
+
+        $remedialScore = $validated['remedial_score'] !== null && $validated['remedial_score'] !== ''
+            ? (float) $validated['remedial_score']
+            : null;
+        $rule = (string) $validated['remedial_rule'];
+
+        $result = $this->gradeService->applyRemedial(
+            $originalScore,
+            $remedialScore,
+            (float) $subject->kkm,
+            $rule,
+            (string) $subject->rounding_mode
+        );
+
+        DB::beginTransaction();
+        try {
+            $summary->update([
+                'original_score' => $result['original_score'],
+                'remedial_score' => $result['remedial_score'],
+                'remedial_rule' => $result['remedial_rule'],
+                'final_score' => $result['final_score'],
+                'status' => $result['status'],
+                'is_remedial_passed' => $result['is_remedial_passed'],
+                'calculated_at' => now(),
+            ]);
+
+            $subject->update(['remedial_rule' => $rule]);
+
+            AuditLogger::log(
+                $userId,
+                'UPDATE_REMEDIAL',
+                'Student',
+                $student->id,
+                "Mencatat nilai remedial untuk {$student->full_name} ({$subject->name}): asli {$originalScore}, remedial ".($remedialScore ?? '-').", aturan {$rule}, akhir {$result['final_score']}."
+            );
+
+            DB::commit();
+        } catch (Throwable $e) {
+            DB::rollBack();
+
+            return redirect()->route('grades.index', [
+                'academic_year_id' => $classroom->academic_year_id,
+                'class_id' => $classroom->id,
+                'subject_id' => $subject->id,
+            ])->withErrors(['remedial' => 'Gagal menyimpan nilai remedial.']);
+        }
+
+        return redirect()->route('grades.index', [
+            'academic_year_id' => $classroom->academic_year_id,
+            'class_id' => $classroom->id,
+            'subject_id' => $subject->id,
+        ])->with('status', "Nilai remedial {$student->full_name} berhasil disimpan (Nilai Akhir: {$result['final_score']}).");
     }
 }

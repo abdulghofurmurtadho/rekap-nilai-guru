@@ -78,6 +78,36 @@
     </section>
 
     @if ($selectedClass && $selectedSubject)
+        {{-- Fitur 3: Salin Pengaturan Bobot dari Kelas Lain --}}
+        @if ($copySources->isNotEmpty())
+            <section class="mb-5 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
+                <form method="POST"
+                      action="{{ route('components.copy') }}"
+                      data-confirm="Salin komponen dan bobot dari kelas sumber? Komponen saat ini pada {{ $selectedClass->name }} — {{ $selectedSubject->name }} akan diganti (komponen lama tetap aman di arsip)."
+                      class="flex flex-col sm:flex-row sm:items-end gap-3">
+                    @csrf
+                    <input type="hidden" name="target_class_id" value="{{ $selectedClass->id }}">
+                    <input type="hidden" name="target_subject_id" value="{{ $selectedSubject->id }}">
+                    <div class="flex-1">
+                        <label for="source_pair" class="block text-xs font-semibold text-indigo-950 mb-1">
+                            Salin Komponen &amp; Bobot dari Kelas Lain
+                        </label>
+                        <select id="source_pair" name="source_pair" required
+                                class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                            <option value="">-- Pilih Kelas &amp; Mapel Sumber --</option>
+                            @foreach ($copySources as $src)
+                                <option value="{{ $src['class_id'] }}:{{ $src['subject_id'] }}">{{ $src['label'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="submit"
+                            class="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-800 cursor-pointer shrink-0">
+                        Salin Bobot
+                    </button>
+                </form>
+            </section>
+        @endif
+
         <section class="rounded-xl border border-slate-200 bg-white p-5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-4 border-b border-slate-200">
                 <div>

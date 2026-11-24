@@ -17,6 +17,7 @@ class Subject extends Model
         'code',
         'kkm',
         'rounding_mode',
+        'remedial_rule',
     ];
 
     protected function casts(): array
