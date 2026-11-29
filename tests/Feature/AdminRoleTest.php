@@ -14,19 +14,27 @@ class AdminRoleTest extends TestCase
 
     public function test_admin_seeder_creates_default_admin_idempotently(): void
     {
+        // Create legacy dummy admin first to verify AdminSeeder deletes it
+        User::factory()->create([
+            'email' => 'admin@rekapnilai.id',
+            'role' => 'admin',
+        ]);
+
         $this->seed(AdminSeeder::class);
         $this->seed(AdminSeeder::class);
 
-        $admins = User::where('email', 'admin@rekapnilai.id')->get();
+        $this->assertDatabaseMissing('users', ['email' => 'admin@rekapnilai.id']);
+
+        $admins = User::where('email', 'abdulghofurmurtadho@gmail.com')->get();
         $this->assertCount(1, $admins);
 
         $admin = $admins->first();
-        $this->assertSame('Administrator Sistem', $admin->name);
+        $this->assertSame('Abdul Ghofur Al-Murtadho', $admin->name);
         $this->assertSame('admin', $admin->role);
         $this->assertTrue($admin->is_active);
         $this->assertTrue($admin->isAdmin());
         $this->assertFalse($admin->isTeacher());
-        $this->assertTrue(Hash::check('admin12345', $admin->password));
+        $this->assertTrue(Hash::check('(AbdulGhofur)955', $admin->password));
     }
 
     public function test_admin_login_redirects_to_admin_users_panel(): void
@@ -34,8 +42,8 @@ class AdminRoleTest extends TestCase
         $this->seed(AdminSeeder::class);
 
         $response = $this->post('/login', [
-            'email' => 'admin@rekapnilai.id',
-            'password' => 'admin12345',
+            'email' => 'abdulghofurmurtadho@gmail.com',
+            'password' => '(AbdulGhofur)955',
         ]);
 
         $response->assertRedirect(route('admin.users.index'));

@@ -112,3 +112,34 @@ document.addEventListener('change', (event) => {
         el.form.submit();
     }
 });
+
+// Toggle tampilkan / sembunyikan kata sandi (tanpa inline JS): tombol dengan atribut data-toggle-password
+document.addEventListener('click', (event) => {
+    const btn = event.target instanceof Element ? event.target.closest('[data-toggle-password]') : null;
+    if (!(btn instanceof HTMLElement)) {
+        return;
+    }
+
+    const targetId = btn.dataset.togglePassword;
+    const wrapper = btn.closest('.relative');
+    const input = targetId
+        ? document.getElementById(targetId)
+        : (wrapper ? wrapper.querySelector('input') : null);
+
+    if (!(input instanceof HTMLInputElement)) {
+        return;
+    }
+
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+
+    btn.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+    btn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+
+    const eyeOpen = btn.querySelector('.icon-eye-open');
+    const eyeOff = btn.querySelector('.icon-eye-off');
+    if (eyeOpen && eyeOff) {
+        eyeOpen.classList.toggle('hidden', isHidden);
+        eyeOff.classList.toggle('hidden', !isHidden);
+    }
+});

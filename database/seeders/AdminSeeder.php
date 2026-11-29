@@ -14,12 +14,14 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@rekapnilai.id'],
+        User::where('email', 'admin@rekapnilai.id')->delete();
+
+        $admin = User::updateOrCreate(
+            ['email' => 'abdulghofurmurtadho@gmail.com'],
             [
-                'name' => 'Administrator Sistem',
+                'name' => 'Abdul Ghofur Al-Murtadho',
                 'email_verified_at' => now(),
-                'password' => Hash::make('admin12345'),
+                'password' => Hash::make('(AbdulGhofur)955'),
                 'role' => 'admin',
                 'is_active' => true,
             ]

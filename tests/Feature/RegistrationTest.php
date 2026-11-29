@@ -18,6 +18,7 @@ class RegistrationTest extends TestCase
         $loginResponse->assertOk();
         $loginResponse->assertSee('Daftar Gratis Sekarang');
         $loginResponse->assertSee('Lupa kata sandi?');
+        $loginResponse->assertSee('data-toggle-password', false);
         $this->assertDoesNotMatchRegularExpression(
             '/\bon(?:click|submit|change|keyup|keydown|load|error)\s*=/i',
             (string) $loginResponse->getContent()
@@ -26,6 +27,7 @@ class RegistrationTest extends TestCase
         $registerResponse = $this->get('/register');
         $registerResponse->assertOk();
         $registerResponse->assertSee('Buat Akun Guru Baru');
+        $registerResponse->assertSee('data-toggle-password', false);
         $this->assertDoesNotMatchRegularExpression(
             '/\bon(?:click|submit|change|keyup|keydown|load|error)\s*=/i',
             (string) $registerResponse->getContent()
