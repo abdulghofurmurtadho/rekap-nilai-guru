@@ -35,56 +35,106 @@
         </div>
     @endif
 
-    {{-- Kartu Kontrol Sakelar Global Status Mode Berbayar (VIP) --}}
+    {{-- Kartu Kontrol Sakelar Global: Mode Berbayar (VIP) & Pendaftaran Guru Mandiri --}}
     @php
         $isVipModeActive = $vipModeEnabled ?? \App\Models\SystemSetting::isVipModeEnabled();
+        $isRegOpen = $allowPublicRegistration ?? \App\Models\SystemSetting::isPublicRegistrationAllowed();
     @endphp
-    <section class="mb-6 rounded-xl border {{ $isVipModeActive ? 'border-indigo-200 bg-indigo-50/60' : 'border-emerald-200 bg-emerald-50/60' }} p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="material-symbols-outlined text-[20px] {{ $isVipModeActive ? 'text-indigo-700' : 'text-emerald-700' }}">
-                    {{ $isVipModeActive ? 'lock' : 'lock_open' }}
-                </span>
-                <h2 class="font-headline text-sm sm:text-base font-bold text-on-surface">Status Mode Berbayar (VIP)</h2>
-                @if ($isVipModeActive)
-                    <span class="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-800">
-                        AKTIF — Mode Monetisasi &amp; Voucher VIP
+    <div class="mb-6 grid grid-cols-1 xl:grid-cols-2 gap-4">
+        {{-- Sakelar 1: Mode Berbayar (VIP) --}}
+        <section class="rounded-xl border {{ $isVipModeActive ? 'border-indigo-200 bg-indigo-50/60' : 'border-emerald-200 bg-emerald-50/60' }} p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="material-symbols-outlined text-[20px] {{ $isVipModeActive ? 'text-indigo-700' : 'text-emerald-700' }}">
+                        {{ $isVipModeActive ? 'lock' : 'lock_open' }}
                     </span>
-                @else
-                    <span class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                        NONAKTIF — Mode Perkenalan (Semua Fitur Gratis untuk Semua Guru)
-                    </span>
-                @endif
+                    <h2 class="font-headline text-sm sm:text-base font-bold text-on-surface">Status Mode Berbayar (VIP)</h2>
+                    @if ($isVipModeActive)
+                        <span class="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-800">
+                            AKTIF — Mode Monetisasi &amp; Voucher VIP
+                        </span>
+                    @else
+                        <span class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                            NONAKTIF — Mode Perkenalan (Semua Fitur Gratis)
+                        </span>
+                    @endif
+                </div>
+                <p class="text-xs text-on-surface-variant leading-relaxed">
+                    @if ($isVipModeActive)
+                        Saat ini <strong>Mode Berbayar (VIP) sedang Aktif</strong>. Guru Reguler melihat opsi penukaran Kode Voucher VIP untuk membuka fitur <em>Tiru Format Excel Sekolah Otomatis</em>.
+                    @else
+                        Saat ini aplikasi berjalan dalam <strong>Mode Perkenalan (Semua Fitur Gratis untuk Semua Guru)</strong>. Seluruh label VIP dan form kode voucher disembunyikan dari halaman guru.
+                    @endif
+                </p>
             </div>
-            <p class="text-xs text-on-surface-variant leading-relaxed">
-                @if ($isVipModeActive)
-                    Saat ini <strong>Mode Berbayar (VIP) sedang Aktif</strong>. Guru Reguler melihat opsi penukaran Kode Voucher VIP untuk membuka fitur <em>Tiru Format Excel Sekolah Otomatis</em>.
-                @else
-                    Saat ini aplikasi berjalan dalam <strong>Mode Perkenalan (Semua Fitur Gratis untuk Semua Guru)</strong>. Seluruh label VIP, badge berbayar, dan form kode voucher disembunyikan dari halaman guru, serta semua fitur terbuka penuh 100%.
-                @endif
-            </p>
-        </div>
 
-        <form method="POST"
-              action="{{ route('admin.settings.toggle-vip-mode') }}"
-              data-confirm="{{ $isVipModeActive ? 'Matikan Mode Berbayar (VIP) dan buka semua fitur gratis untuk seluruh guru?' : 'Aktifkan Mode Berbayar (VIP)? Fitur Template Format Sekolah akan dikunci khusus untuk guru berstatus VIP / pemegang Kode Voucher.' }}"
-              class="shrink-0">
-            @csrf
-            @if ($isVipModeActive)
-                <button type="submit"
-                        class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition-colors cursor-pointer">
-                    <span class="material-symbols-outlined text-[16px]">lock_open</span>
-                    <span>Matikan Mode VIP (Gratis Semua)</span>
-                </button>
-            @else
-                <button type="submit"
-                        class="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer">
-                    <span class="material-symbols-outlined text-[16px]">workspace_premium</span>
-                    <span>Aktifkan Mode Berbayar (VIP)</span>
-                </button>
-            @endif
-        </form>
-    </section>
+            <form method="POST"
+                  action="{{ route('admin.settings.toggle-vip-mode') }}"
+                  data-confirm="{{ $isVipModeActive ? 'Matikan Mode Berbayar (VIP) dan buka semua fitur gratis untuk seluruh guru?' : 'Aktifkan Mode Berbayar (VIP)? Fitur Template Format Sekolah akan dikunci khusus untuk guru berstatus VIP / pemegang Kode Voucher.' }}">
+                @csrf
+                @if ($isVipModeActive)
+                    <button type="submit"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">lock_open</span>
+                        <span>Matikan Mode VIP (Gratis Semua)</span>
+                    </button>
+                @else
+                    <button type="submit"
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">workspace_premium</span>
+                        <span>Aktifkan Mode Berbayar (VIP)</span>
+                    </button>
+                @endif
+            </form>
+        </section>
+
+        {{-- Sakelar 2: Pendaftaran Akun Guru Mandiri (/register) --}}
+        <section class="rounded-xl border {{ $isRegOpen ? 'border-sky-200 bg-sky-50/60' : 'border-amber-200 bg-amber-50/60' }} p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="material-symbols-outlined text-[20px] {{ $isRegOpen ? 'text-sky-700' : 'text-amber-700' }}">
+                        {{ $isRegOpen ? 'how_to_reg' : 'person_off' }}
+                    </span>
+                    <h2 class="font-headline text-sm sm:text-base font-bold text-on-surface">Pendaftaran Guru Mandiri (/register)</h2>
+                    @if ($isRegOpen)
+                        <span class="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-800">
+                            TERBUKA
+                        </span>
+                    @else
+                        <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                            DITUTUP SEMENTARA
+                        </span>
+                    @endif
+                </div>
+                <p class="text-xs text-on-surface-variant leading-relaxed">
+                    @if ($isRegOpen)
+                        Guru baru dapat mendaftar akun secara mandiri lewat tautan <strong>Daftar Gratis Sekarang</strong> di halaman login.
+                    @else
+                        Pendaftaran publik ditutup sementara. Tautan daftar disembunyikan di halaman login dan hanya Admin yang dapat membuat akun guru baru.
+                    @endif
+                </p>
+            </div>
+
+            <form method="POST"
+                  action="{{ route('admin.settings.toggle-public-registration') }}"
+                  data-confirm="{{ $isRegOpen ? 'Tutup sementara pendaftaran akun guru mandiri (/register)?' : 'Buka kembali pendaftaran akun guru mandiri (/register)?' }}">
+                @csrf
+                @if ($isRegOpen)
+                    <button type="submit"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-200 transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">block</span>
+                        <span>Tutup Pendaftaran Mandiri</span>
+                    </button>
+                @else
+                    <button type="submit"
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">how_to_reg</span>
+                        <span>Buka Pendaftaran Mandiri</span>
+                    </button>
+                @endif
+            </form>
+        </section>
+    </div>
 
     {{-- Kartu Ringkasan Statistik Akun Guru --}}
     <section class="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

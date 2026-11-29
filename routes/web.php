@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\AssessmentComponentController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\DashboardController;
@@ -39,6 +40,11 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [LoginController::class, 'login'])
         ->middleware('throttle:10,1')
         ->name('login.attempt');
+
+    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('/register', [RegisteredUserController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('register.store');
 });
 
 Route::middleware('auth')->group(function (): void {
@@ -53,6 +59,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/users/{user}/toggle-active', [UserManagementController::class, 'toggleActive'])->name('users.toggle-active');
     Route::post('/users/{user}/vip', [UserManagementController::class, 'updateVip'])->name('users.update-vip');
     Route::post('/settings/toggle-vip-mode', [UserManagementController::class, 'toggleVipMode'])->name('settings.toggle-vip-mode');
+    Route::post('/settings/toggle-public-registration', [UserManagementController::class, 'togglePublicRegistration'])->name('settings.toggle-public-registration');
 
     Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
     Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');

@@ -54,6 +54,7 @@ class UserManagementController extends Controller
             'inactiveTeachers' => $inactiveTeachers,
             'vipTeachers' => $vipTeachers,
             'vipModeEnabled' => SystemSetting::isVipModeEnabled(),
+            'allowPublicRegistration' => SystemSetting::isPublicRegistrationAllowed(),
         ]);
     }
 
@@ -230,5 +231,28 @@ class UserManagementController extends Controller
 
         return redirect()->route('admin.users.index')
             ->with('status', 'Status Mode Berbayar (VIP) berhasil '.$modeLabel.'.');
+    }
+
+    public function togglePublicRegistration(): RedirectResponse
+    {
+        $current = SystemSetting::isPublicRegistrationAllowed();
+        $next = ! $current;
+
+        SystemSetting::setPublicRegistrationAllowed($next);
+
+        $label = $next
+            ? 'DIBUKA (Guru baru dapat mendaftar akun secara mandiri di halaman /register)'
+            : 'DITUTUP SEMENTARA (Hanya Admin yang dapat menambahkan akun guru baru)';
+
+        AuditLogger::log(
+            (int) Auth::id(),
+            'ADMIN_TOGGLE_PUBLIC_REGISTRATION',
+            'SystemSetting',
+            null,
+            "Admin mengubah sakelar pendaftaran akun guru mandiri menjadi: {$label}."
+        );
+
+        return redirect()->route('admin.users.index')
+            ->with('status', 'Pendaftaran Akun Guru Mandiri berhasil '.$label.'.');
     }
 }
