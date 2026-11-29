@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\VoucherCode;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -13,7 +14,7 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        User::firstOrCreate(
+        $admin = User::firstOrCreate(
             ['email' => 'admin@rekapnilai.id'],
             [
                 'name' => 'Administrator Sistem',
@@ -21,6 +22,32 @@ class AdminSeeder extends Seeder
                 'password' => Hash::make('admin12345'),
                 'role' => 'admin',
                 'is_active' => true,
+            ]
+        );
+
+        VoucherCode::firstOrCreate(
+            ['code' => 'VIP-IBU-SPESIAL'],
+            [
+                'label' => 'Akses VIP Selamanya Khusus',
+                'duration_days' => null,
+                'is_lifetime' => true,
+                'max_uses' => 10,
+                'used_count' => 0,
+                'expires_at' => null,
+                'created_by' => $admin->id,
+            ]
+        );
+
+        VoucherCode::firstOrCreate(
+            ['code' => 'GURU-PRO-30D'],
+            [
+                'label' => 'Paket Pro 30 Hari',
+                'duration_days' => 30,
+                'is_lifetime' => false,
+                'max_uses' => 50,
+                'used_count' => 0,
+                'expires_at' => null,
+                'created_by' => $admin->id,
             ]
         );
     }

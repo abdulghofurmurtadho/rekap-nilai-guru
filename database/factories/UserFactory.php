@@ -31,6 +31,8 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'role' => 'teacher',
             'is_active' => true,
+            'is_vip_lifetime' => false,
+            'vip_expires_at' => null,
             'remember_token' => Str::random(10),
         ];
     }

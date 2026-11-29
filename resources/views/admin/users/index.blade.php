@@ -7,9 +7,14 @@
         <div>
             <h1 class="font-headline text-xl sm:text-2xl font-bold text-on-surface">Manajemen Akun Guru</h1>
             <p class="text-sm text-on-surface-variant mt-0.5">
-                Kelola akun guru pengampu, tambahkan akun guru baru, reset kata sandi, atau atur status aktif/nonaktif akun.
+                Kelola akun guru pengampu, atur status keanggotaan VIP langsung (misal untuk akun spesial), reset kata sandi, atau atur status aktif/nonaktif akun.
             </p>
         </div>
+        <a href="{{ route('admin.vouchers.index') }}"
+           class="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-low border border-surface-container px-3.5 py-2 text-xs font-semibold text-primary hover:bg-surface-container self-start sm:self-auto">
+            <span class="material-symbols-outlined text-[18px]">confirmation_number</span>
+            <span>Kelola Kode Voucher VIP &rarr;</span>
+        </a>
     </div>
 
     @if (session('status'))
@@ -31,7 +36,7 @@
     @endif
 
     {{-- Kartu Ringkasan Statistik Akun Guru --}}
-    <section class="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <section class="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 shadow-sm flex items-center gap-3.5">
             <div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[24px]">groups</span>
@@ -49,6 +54,16 @@
             <div>
                 <div class="text-xs font-medium text-on-surface-variant">Akun Guru Aktif</div>
                 <div class="text-2xl font-bold text-emerald-700">{{ $activeTeachers }}</div>
+            </div>
+        </div>
+
+        <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]">workspace_premium</span>
+            </div>
+            <div>
+                <div class="text-xs font-medium text-on-surface-variant">Akun Guru VIP</div>
+                <div class="text-2xl font-bold text-indigo-700">{{ $vipTeachers ?? 0 }}</div>
             </div>
         </div>
 
@@ -71,7 +86,7 @@
                 <h2 class="font-headline text-base font-bold text-on-surface">Tambah Akun Guru Baru</h2>
             </div>
             <p class="text-xs text-on-surface-variant mb-4 leading-relaxed">
-                Buat akun baru untuk guru pengampu. Guru dapat langsung masuk menggunakan email dan password awal di bawah ini.
+                Buat akun baru untuk guru pengampu. Anda juga dapat langsung memberikan akses VIP dari awal.
             </p>
 
             <form method="POST" action="{{ route('admin.users.store') }}" class="space-y-3.5">
@@ -132,6 +147,20 @@
                 </div>
 
                 <div>
+                    <label for="teacher_vip_mode" class="block text-xs font-semibold text-on-surface mb-1">
+                        Paket Keanggotaan Awal
+                    </label>
+                    <select id="teacher_vip_mode"
+                            name="vip_mode"
+                            class="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none">
+                        <option value="none">Akun Reguler (Gratis)</option>
+                        <option value="lifetime">VIP Selamanya (Khusus / Spesial)</option>
+                        <option value="days_30">VIP 30 Hari</option>
+                        <option value="days_180">VIP 180 Hari (1 Semester)</option>
+                    </select>
+                </div>
+
+                <div>
                     <label for="teacher_password" class="block text-xs font-semibold text-on-surface mb-1">
                         Password Awal (Minimal 8 Karakter) <span class="text-error">*</span>
                     </label>
@@ -189,10 +218,9 @@
                         <thead>
                             <tr class="border-b border-outline-variant/50 bg-surface-container-low text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
                                 <th class="py-3 px-3">Guru &amp; Email</th>
-                                <th class="py-3 px-3">Sekolah</th>
-                                <th class="py-3 px-3">Status</th>
-                                <th class="py-3 px-3">Terdaftar</th>
-                                <th class="py-3 px-3 text-right">Aksi Manajemen</th>
+                                <th class="py-3 px-3">Status &amp; Paket VIP</th>
+                                <th class="py-3 px-3">Kontrol Cepat VIP</th>
+                                <th class="py-3 px-3 text-right">Aksi Akun</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant/30">
@@ -201,28 +229,78 @@
                                     <td class="py-3.5 px-3">
                                         <div class="font-semibold text-on-surface">{{ $teacher->name }}</div>
                                         <div class="text-xs text-on-surface-variant">{{ $teacher->email }}</div>
-                                        @if ($teacher->nip_nuptk)
-                                            <div class="text-[11px] text-on-surface-variant mt-0.5">NIP/NUPTK: {{ $teacher->nip_nuptk }}</div>
-                                        @endif
+                                        <div class="text-[11px] text-on-surface-variant mt-0.5">
+                                            {{ $teacher->school_name ?: 'Sekolah belum diatur' }}
+                                        </div>
                                     </td>
-                                    <td class="py-3.5 px-3 text-xs text-on-surface-variant">
-                                        {{ $teacher->school_name ?: 'Belum diatur' }}
+                                    <td class="py-3.5 px-3 space-y-1.5">
+                                        <div>
+                                            @if ($teacher->is_active)
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                                    Aktif
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                                                    Nonaktif
+                                                </span>
+                                            @endif
+                                        </div>
+
+                                        <div>
+                                            @if ($teacher->is_vip_lifetime)
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
+                                                    <span class="material-symbols-outlined text-[14px]">workspace_premium</span>
+                                                    VIP Selamanya
+                                                </span>
+                                            @elseif ($teacher->isVip())
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-800">
+                                                    <span class="material-symbols-outlined text-[14px]">verified</span>
+                                                    {{ $teacher->vipStatusLabel() }}
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                                                    Gratis
+                                                </span>
+                                            @endif
+                                        </div>
                                     </td>
                                     <td class="py-3.5 px-3">
-                                        @if ($teacher->is_active)
-                                            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                                Aktif
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
-                                                Nonaktif
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="py-3.5 px-3 text-xs text-on-surface-variant whitespace-nowrap">
-                                        {{ $teacher->created_at?->format('d/m/Y') ?? '-' }}
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            @if (! $teacher->is_vip_lifetime)
+                                                <form method="POST" action="{{ route('admin.users.update-vip', $teacher->id) }}">
+                                                    @csrf
+                                                    <input type="hidden" name="vip_action" value="lifetime">
+                                                    <button type="submit"
+                                                            class="rounded-lg bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 cursor-pointer">
+                                                        Set VIP Selamanya
+                                                    </button>
+                                                </form>
+                                            @endif
+
+                                            <form method="POST" action="{{ route('admin.users.update-vip', $teacher->id) }}">
+                                                @csrf
+                                                <input type="hidden" name="vip_action" value="add_30_days">
+                                                <button type="submit"
+                                                        class="rounded-lg bg-sky-50 border border-sky-200 px-2.5 py-1 text-xs font-semibold text-sky-800 hover:bg-sky-100 cursor-pointer">
+                                                    +30 Hari VIP
+                                                </button>
+                                            </form>
+
+                                            @if ($teacher->isVip())
+                                                <form method="POST"
+                                                      action="{{ route('admin.users.update-vip', $teacher->id) }}"
+                                                      data-confirm="Cabut status VIP dari akun guru {{ $teacher->name }}?">
+                                                    @csrf
+                                                    <input type="hidden" name="vip_action" value="revoke">
+                                                    <button type="submit"
+                                                            class="rounded-lg bg-slate-100 border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 cursor-pointer">
+                                                        Cabut VIP
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
                                     </td>
                                     <td class="py-3.5 px-3 text-right">
                                         <div class="flex flex-col items-end gap-2">

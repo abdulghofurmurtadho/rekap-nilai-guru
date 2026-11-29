@@ -7,6 +7,7 @@ use App\Models\SchoolExcelTemplate;
 use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
@@ -83,16 +84,60 @@ class SchoolTemplateExportService
             }
         }
 
-        // 2. Fill Student Rows starting at start_row
+        // 2. Inspect start_row before row manipulation: capture built-in formulas & styles
         $startRow = max(1, (int) $template->start_row);
+        $oldCount = max(1, (int) ($template->sample_row_count ?: 1));
+        $newCount = $students->count();
+
         $columnMapping = is_array($template->column_mapping) ? $template->column_mapping : [];
         $mappedColumns = $this->collectMappedColumns($columnMapping);
 
+        $maxColIndex = min(26, max(1, Coordinate::columnIndexFromString($sheet->getHighestColumn())));
+        $allTableCols = [];
+        for ($c = 1; $c <= $maxColIndex; $c++) {
+            $allTableCols[] = Coordinate::stringFromColumnIndex($c);
+        }
+        $columnsToStyle = array_values(array_unique(array_merge($allTableCols, $mappedColumns)));
+
+        // Capture any Excel formula present on startRow across table columns
+        $formulaTemplates = [];
+        foreach ($columnsToStyle as $colLetter) {
+            $cellVal = $sheet->getCell("{$colLetter}{$startRow}")->getValue();
+            if (is_string($cellVal) && str_starts_with($cellVal, '=')) {
+                $formulaTemplates[$colLetter] = $cellVal;
+            }
+        }
+
+        $baseRowHeight = $sheet->getRowDimension($startRow)->getRowHeight();
+
+        // 3. Clear old sample student values across oldCount rows (for non-formula cells)
+        for ($i = 0; $i < $oldCount; $i++) {
+            $r = $startRow + $i;
+            foreach ($columnsToStyle as $colLetter) {
+                if (! isset($formulaTemplates[$colLetter])) {
+                    $sheet->setCellValue("{$colLetter}{$r}", null);
+                }
+            }
+        }
+
+        // 4. Dynamically adjust row count so footer / signature block shifts down or up cleanly
+        if ($newCount > $oldCount) {
+            $rowsToInsert = $newCount - $oldCount;
+            $sheet->insertNewRowBefore($startRow + $oldCount, $rowsToInsert);
+        } elseif ($newCount < $oldCount && $newCount > 0) {
+            $rowsToRemove = $oldCount - $newCount;
+            $sheet->removeRow($startRow + $newCount, $rowsToRemove);
+        }
+
+        // 5. Populate Student Rows starting at start_row
         foreach ($students as $index => $student) {
             $rowNum = $startRow + $index;
 
             if ($index > 0) {
-                foreach ($mappedColumns as $colLetter) {
+                if ($baseRowHeight > 0) {
+                    $sheet->getRowDimension($rowNum)->setRowHeight($baseRowHeight);
+                }
+                foreach ($columnsToStyle as $colLetter) {
                     $sheet->duplicateStyle(
                         $sheet->getStyle("{$colLetter}{$startRow}"),
                         "{$colLetter}{$rowNum}"
@@ -100,37 +145,47 @@ class SchoolTemplateExportService
                 }
             }
 
+            // Re-apply and shift built-in Excel formulas for this row
+            foreach ($formulaTemplates as $colLetter => $baseFormula) {
+                $shiftedFormula = $this->shiftFormulaRowReferences($baseFormula, $startRow, $rowNum);
+                $sheet->setCellValue("{$colLetter}{$rowNum}", $shiftedFormula);
+            }
+
             // no
-            if ($this->isValidCol($columnMapping['no'] ?? null)) {
-                $sheet->setCellValue($columnMapping['no'].$rowNum, $index + 1);
+            $noCol = $columnMapping['no'] ?? null;
+            if ($this->isValidCol($noCol) && ! isset($formulaTemplates[$noCol])) {
+                $sheet->setCellValue($noCol.$rowNum, $index + 1);
             }
 
             // student_code (Always explicit string to preserve leading zeros e.g. 00101)
-            if ($this->isValidCol($columnMapping['student_code'] ?? null)) {
+            $codeCol = $columnMapping['student_code'] ?? null;
+            if ($this->isValidCol($codeCol) && ! isset($formulaTemplates[$codeCol])) {
                 $codeVal = $student->student_code !== null && $student->student_code !== ''
                     ? (string) $student->student_code
                     : '';
                 $sheet->setCellValueExplicit(
-                    $columnMapping['student_code'].$rowNum,
+                    $codeCol.$rowNum,
                     $codeVal,
                     DataType::TYPE_STRING
                 );
             }
 
             // student_name (Safe string)
-            if ($this->isValidCol($columnMapping['student_name'] ?? null)) {
+            $nameCol = $columnMapping['student_name'] ?? null;
+            if ($this->isValidCol($nameCol) && ! isset($formulaTemplates[$nameCol])) {
                 $this->writeSafeString(
                     $sheet,
-                    $columnMapping['student_name'].$rowNum,
+                    $nameCol.$rowNum,
                     (string) $student->full_name
                 );
             }
 
             // gender
-            if ($this->isValidCol($columnMapping['gender'] ?? null)) {
+            $genderCol = $columnMapping['gender'] ?? null;
+            if ($this->isValidCol($genderCol) && ! isset($formulaTemplates[$genderCol])) {
                 $this->writeSafeString(
                     $sheet,
-                    $columnMapping['gender'].$rowNum,
+                    $genderCol.$rowNum,
                     (string) ($student->gender ?: '')
                 );
             }
@@ -141,7 +196,7 @@ class SchoolTemplateExportService
                 : [];
 
             foreach ($componentCols as $compIdx => $colLetter) {
-                if (! $this->isValidCol($colLetter)) {
+                if (! $this->isValidCol($colLetter) || isset($formulaTemplates[$colLetter])) {
                     continue;
                 }
 
@@ -161,55 +216,60 @@ class SchoolTemplateExportService
             $summary = $summariesMap[$student->id] ?? null;
 
             // raw_score
-            if ($this->isValidCol($columnMapping['raw_score'] ?? null)) {
+            $rawCol = $columnMapping['raw_score'] ?? null;
+            if ($this->isValidCol($rawCol) && ! isset($formulaTemplates[$rawCol])) {
                 $origScore = $summary['original_score'] ?? null;
                 if ($origScore !== null) {
                     $sheet->setCellValue(
-                        $columnMapping['raw_score'].$rowNum,
+                        $rawCol.$rowNum,
                         $this->formatNumericScore((float) $origScore, (string) $subject->rounding_mode)
                     );
                 } else {
-                    $sheet->setCellValue($columnMapping['raw_score'].$rowNum, null);
+                    $sheet->setCellValue($rawCol.$rowNum, null);
                 }
             }
 
             // remedial_score
-            if ($this->isValidCol($columnMapping['remedial_score'] ?? null)) {
+            $remCol = $columnMapping['remedial_score'] ?? null;
+            if ($this->isValidCol($remCol) && ! isset($formulaTemplates[$remCol])) {
                 $remScore = $summary['remedial_score'] ?? null;
                 if ($remScore !== null) {
-                    $sheet->setCellValue($columnMapping['remedial_score'].$rowNum, (float) $remScore);
+                    $sheet->setCellValue($remCol.$rowNum, (float) $remScore);
                 } else {
-                    $sheet->setCellValue($columnMapping['remedial_score'].$rowNum, null);
+                    $sheet->setCellValue($remCol.$rowNum, null);
                 }
             }
 
-            // final_score
-            if ($this->isValidCol($columnMapping['final_score'] ?? null)) {
+            // final_score (Skip if teacher's template already has a formula in this column!)
+            $finalCol = $columnMapping['final_score'] ?? null;
+            if ($this->isValidCol($finalCol) && ! isset($formulaTemplates[$finalCol])) {
                 $finalScore = $summary['final_score'] ?? null;
                 if ($finalScore !== null) {
                     $sheet->setCellValue(
-                        $columnMapping['final_score'].$rowNum,
+                        $finalCol.$rowNum,
                         $this->formatNumericScore((float) $finalScore, (string) $subject->rounding_mode)
                     );
                 } else {
-                    $sheet->setCellValue($columnMapping['final_score'].$rowNum, null);
+                    $sheet->setCellValue($finalCol.$rowNum, null);
                 }
             }
 
-            // status
-            if ($this->isValidCol($columnMapping['status'] ?? null)) {
+            // status (Skip if teacher's template already has a formula in this column!)
+            $statusCol = $columnMapping['status'] ?? null;
+            if ($this->isValidCol($statusCol) && ! isset($formulaTemplates[$statusCol])) {
                 if ($summary !== null) {
                     $statusLabel = ! empty($summary['is_remedial_passed'])
                         ? 'TUNTAS (REMEDIAL)'
                         : str_replace('_', ' ', (string) $summary['status']);
-                    $this->writeSafeString($sheet, $columnMapping['status'].$rowNum, $statusLabel);
+                    $this->writeSafeString($sheet, $statusCol.$rowNum, $statusLabel);
                 }
             }
 
             // description
-            if ($this->isValidCol($columnMapping['description'] ?? null)) {
+            $descCol = $columnMapping['description'] ?? null;
+            if ($this->isValidCol($descCol) && ! isset($formulaTemplates[$descCol])) {
                 $descText = (string) ($descriptionsMap[$student->id]['description'] ?? '');
-                $this->writeSafeString($sheet, $columnMapping['description'].$rowNum, $descText);
+                $this->writeSafeString($sheet, $descCol.$rowNum, $descText);
             }
         }
 
@@ -224,6 +284,24 @@ class SchoolTemplateExportService
         unset($spreadsheet);
 
         return $content;
+    }
+
+    /**
+     * Shift relative row references in an Excel formula from $fromRow to $toRow.
+     * For example: "=AVERAGE(E12:G12)" from row 12 to row 15 becomes "=AVERAGE(E15:G15)",
+     * while preserving absolute row references such as "$E$12" or "E$12".
+     */
+    public function shiftFormulaRowReferences(string $formula, int $fromRow, int $toRow): string
+    {
+        if ($fromRow === $toRow) {
+            return $formula;
+        }
+
+        $pattern = '/(\$?[A-Z]{1,3})('.preg_quote((string) $fromRow, '/').')(?![0-9])/';
+
+        return (string) preg_replace_callback($pattern, function (array $matches) use ($toRow): string {
+            return $matches[1].$toRow;
+        }, $formula);
     }
 
     /**

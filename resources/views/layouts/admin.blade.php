@@ -59,6 +59,11 @@
                         <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
                         <span>Manajemen Akun Guru</span>
                     </a>
+                    <a href="{{ route('admin.vouchers.index') }}"
+                       class="flex items-center gap-3 px-3 py-2 text-sm transition-colors duration-150 {{ request()->routeIs('admin.vouchers.*') ? $navActive : $navIdle }}">
+                        <span class="material-symbols-outlined text-[20px]">confirmation_number</span>
+                        <span>Kode Voucher VIP</span>
+                    </a>
                 </nav>
             </div>
 

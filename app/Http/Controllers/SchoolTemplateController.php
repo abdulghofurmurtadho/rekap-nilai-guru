@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AssessmentComponent;
 use App\Models\Classroom;
 use App\Models\SchoolExcelTemplate;
 use App\Models\Subject;
 use App\Services\AuditLogger;
+use App\Services\ExcelTemplateAnalyzerService;
 use App\Services\SchoolTemplateExportService;
 use App\Services\SchoolTemplateService;
 use Illuminate\Http\RedirectResponse;
@@ -28,19 +30,30 @@ class SchoolTemplateController extends Controller
             ->orderBy('name')
             ->get();
 
+        $classes = Classroom::ownedBy($userId)->orderBy('name')->get();
+        $subjects = Subject::ownedBy($userId)->orderBy('name')->get();
+
         return view('school-templates.index', [
             'templates' => $templates,
+            'classes' => $classes,
+            'subjects' => $subjects,
         ]);
     }
 
     public function store(
         Request $request,
-        SchoolTemplateService $templateService
+        SchoolTemplateService $templateService,
+        ExcelTemplateAnalyzerService $analyzerService
     ): RedirectResponse {
-        $userId = (int) Auth::id();
+        $user = Auth::user();
+        if (! $user || ! $user->isVip()) {
+            abort(403, 'Fitur Tiru Format Excel Sekolah Otomatis khusus untuk akun VIP. Silakan tukarkan Kode Voucher VIP Anda.');
+        }
+
+        $userId = (int) $user->id;
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
+            'name' => ['nullable', 'string', 'max:150'],
             'template_file' => [
                 'required',
                 'file',
@@ -50,58 +63,103 @@ class SchoolTemplateController extends Controller
                 'mimetypes:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             ],
             'sheet_name' => ['nullable', 'string', 'max:100'],
-            'start_row' => ['required', 'integer', 'min:1', 'max:500'],
+            'start_row' => ['nullable', 'integer', 'min:1', 'max:500'],
+            'sample_row_count' => ['nullable', 'integer', 'min:1', 'max:500'],
             'header_mapping' => ['nullable', 'array'],
-            'column_mapping' => ['required', 'array'],
+            'column_mapping' => ['nullable', 'array'],
+            'auto_create_components' => ['nullable', 'boolean'],
+            'target_class_id' => ['nullable', 'integer'],
+            'target_subject_id' => ['nullable', 'integer'],
         ], [
-            'template_file.extensions' => 'File template wajib berformat Excel (.xlsx).',
-            'template_file.mimes' => 'File template wajib berformat Excel (.xlsx).',
-            'template_file.mimetypes' => 'File template wajib berformat Excel (.xlsx) yang valid.',
-            'template_file.max' => 'Ukuran file template maksimal 5 MB.',
+            'template_file.extensions' => 'File contoh wajib berformat Excel (.xlsx).',
+            'template_file.mimes' => 'File contoh wajib berformat Excel (.xlsx).',
+            'template_file.mimetypes' => 'File contoh wajib berformat Excel (.xlsx) yang valid.',
+            'template_file.max' => 'Ukuran file maksimal 5 MB.',
         ]);
 
         $sheetName = isset($validated['sheet_name']) && trim($validated['sheet_name']) !== ''
             ? trim($validated['sheet_name'])
             : null;
 
-        $mappings = $templateService->validateAndNormalizeMappings(
-            $validated['header_mapping'] ?? [],
-            $validated['column_mapping'] ?? []
-        );
-
         $file = $request->file('template_file');
         $templateService->verifyExcelWorkbook($file, $sheetName);
+
+        // Zero-Config Auto-Detection from the uploaded sample .xlsx file
+        $analyzed = $analyzerService->analyze($file, $sheetName);
+
+        $rawHeaderMapping = $this->mergeHeaderMapping(
+            $analyzed['header_mapping'],
+            is_array($validated['header_mapping'] ?? null) ? $validated['header_mapping'] : []
+        );
+
+        $rawColumnMapping = $this->mergeColumnMapping(
+            $analyzed['column_mapping'],
+            is_array($validated['column_mapping'] ?? null) ? $validated['column_mapping'] : []
+        );
+
+        $mappings = $templateService->validateAndNormalizeMappings($rawHeaderMapping, $rawColumnMapping);
+
+        $startRow = ! empty($validated['start_row'])
+            ? (int) $validated['start_row']
+            : (int) $analyzed['start_row'];
+
+        $sampleRowCount = ! empty($validated['sample_row_count'])
+            ? (int) $validated['sample_row_count']
+            : (int) $analyzed['sample_row_count'];
+
+        $defaultName = trim((string) pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+        $templateName = isset($validated['name']) && trim($validated['name']) !== ''
+            ? trim($validated['name'])
+            : ($defaultName !== '' ? $defaultName : 'Format Excel Sekolah');
+
         $storedPath = $templateService->storeTemplateFile($userId, $file);
 
         $template = SchoolExcelTemplate::create([
             'user_id' => $userId,
-            'name' => trim($validated['name']),
+            'name' => mb_substr($templateName, 0, 150),
             'file_path' => $storedPath,
             'original_filename' => $file->getClientOriginalName(),
             'sheet_name' => $sheetName,
-            'start_row' => (int) $validated['start_row'],
+            'start_row' => $startRow,
+            'sample_row_count' => $sampleRowCount,
             'header_mapping' => $mappings['header_mapping'],
             'column_mapping' => $mappings['column_mapping'],
+            'detected_summary' => $analyzed['detected_summary'],
         ]);
+
+        if ($request->boolean('auto_create_components') && ! empty($analyzed['component_names'])) {
+            $this->autoCreateComponentsFromSample(
+                $userId,
+                $analyzed['component_names'],
+                isset($validated['target_class_id']) ? (int) $validated['target_class_id'] : null,
+                isset($validated['target_subject_id']) ? (int) $validated['target_subject_id'] : null
+            );
+        }
 
         AuditLogger::log(
             $userId,
             'CREATE_SCHOOL_TEMPLATE',
             'SchoolExcelTemplate',
             $template->id,
-            "Menambahkan template Excel sekolah: {$template->name} ({$template->original_filename})."
+            "Menyimpan & mempelajari otomatis format Excel sekolah: {$template->name} ({$template->detected_summary})."
         );
 
         return redirect()->route('school-templates.index')
-            ->with('status', 'Template sekolah "'.$template->name.'" berhasil disimpan.');
+            ->with('status', 'Format "'.$template->name.'" berhasil dipelajari otomatis dan siap digunakan! '.$template->detected_summary);
     }
 
     public function update(
         Request $request,
         int $schoolTemplate,
-        SchoolTemplateService $templateService
+        SchoolTemplateService $templateService,
+        ExcelTemplateAnalyzerService $analyzerService
     ): RedirectResponse {
-        $userId = (int) Auth::id();
+        $user = Auth::user();
+        if (! $user || ! $user->isVip()) {
+            abort(403, 'Fitur Tiru Format Excel Sekolah Otomatis khusus untuk akun VIP.');
+        }
+
+        $userId = (int) $user->id;
         $template = SchoolExcelTemplate::ownedBy($userId)->findOrFail($schoolTemplate);
 
         $validated = $request->validate([
@@ -116,6 +174,7 @@ class SchoolTemplateController extends Controller
             ],
             'sheet_name' => ['nullable', 'string', 'max:100'],
             'start_row' => ['required', 'integer', 'min:1', 'max:500'],
+            'sample_row_count' => ['nullable', 'integer', 'min:1', 'max:500'],
             'header_mapping' => ['nullable', 'array'],
             'column_mapping' => ['required', 'array'],
         ], [
@@ -136,15 +195,24 @@ class SchoolTemplateController extends Controller
 
         $filePath = $template->file_path;
         $originalFilename = $template->original_filename;
+        $sampleRowCount = ! empty($validated['sample_row_count'])
+            ? (int) $validated['sample_row_count']
+            : (int) ($template->sample_row_count ?: 1);
+        $detectedSummary = $template->detected_summary;
 
         if ($request->hasFile('template_file')) {
             $file = $request->file('template_file');
             $templateService->verifyExcelWorkbook($file, $sheetName);
+            $analyzed = $analyzerService->analyze($file, $sheetName);
             $newPath = $templateService->storeTemplateFile($userId, $file);
             $templateService->deleteStoredFile($template->file_path);
 
             $filePath = $newPath;
             $originalFilename = $file->getClientOriginalName();
+            if (empty($validated['sample_row_count'])) {
+                $sampleRowCount = $analyzed['sample_row_count'];
+            }
+            $detectedSummary = $analyzed['detected_summary'];
         } else {
             $templateService->verifyExistingWorkbookSheet($template, $sheetName);
         }
@@ -155,8 +223,10 @@ class SchoolTemplateController extends Controller
             'original_filename' => $originalFilename,
             'sheet_name' => $sheetName,
             'start_row' => (int) $validated['start_row'],
+            'sample_row_count' => $sampleRowCount,
             'header_mapping' => $mappings['header_mapping'],
             'column_mapping' => $mappings['column_mapping'],
+            'detected_summary' => $detectedSummary,
         ]);
 
         AuditLogger::log(
@@ -218,7 +288,12 @@ class SchoolTemplateController extends Controller
         Request $request,
         SchoolTemplateExportService $exportService
     ): Response {
-        $userId = (int) Auth::id();
+        $user = Auth::user();
+        if (! $user || ! $user->isVip()) {
+            abort(403, 'Fitur Tiru Format Excel Sekolah Otomatis khusus untuk akun VIP.');
+        }
+
+        $userId = (int) $user->id;
 
         $validated = $request->validate([
             'template_id' => ['required', 'integer'],
@@ -233,7 +308,7 @@ class SchoolTemplateController extends Controller
         $topicSummary = mb_substr(trim((string) ($validated['topic'] ?? '')), 0, 300);
 
         $excelContent = $exportService->export(
-            Auth::user(),
+            $user,
             $template,
             $classroom,
             $subject,
@@ -250,12 +325,110 @@ class SchoolTemplateController extends Controller
 
         $safeClass = Str::slug($classroom->name, '_');
         $safeSubject = Str::slug($subject->name, '_');
-        $filename = sprintf('rekap_custom_%s_%s.xlsx', $safeClass, $safeSubject);
+        $filename = sprintf('rekap_%s_%s.xlsx', $safeClass, $safeSubject);
 
         return response($excelContent, 200, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Content-Disposition' => 'attachment; filename="'.$filename.'"',
             'Cache-Control' => 'max-age=0',
         ]);
+    }
+
+    /**
+     * @param  array<string, string>  $detected
+     * @param  array<string, mixed>  $manual
+     * @return array<string, mixed>
+     */
+    private function mergeHeaderMapping(array $detected, array $manual): array
+    {
+        $result = $detected;
+        foreach ($manual as $key => $val) {
+            if (is_string($val) && trim($val) !== '') {
+                $result[$key] = trim($val);
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param  array<string, mixed>  $detected
+     * @param  array<string, mixed>  $manual
+     * @return array<string, mixed>
+     */
+    private function mergeColumnMapping(array $detected, array $manual): array
+    {
+        $result = $detected;
+        foreach ($manual as $key => $val) {
+            if ($key === 'components') {
+                if (is_array($val) && array_filter($val, fn ($item) => trim((string) $item) !== '') !== []) {
+                    $result['components'] = $val;
+                } elseif (is_string($val) && trim($val) !== '') {
+                    $result['components'] = $val;
+                }
+
+                continue;
+            }
+
+            if (is_string($val) && trim($val) !== '') {
+                $result[$key] = trim($val);
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Automatically create equal-weight assessment components from detected sample columns
+     * if the target class & subject do not yet have any assessment components.
+     *
+     * @param  list<string>  $componentNames
+     */
+    private function autoCreateComponentsFromSample(
+        int $userId,
+        array $componentNames,
+        ?int $classId,
+        ?int $subjectId
+    ): void {
+        $classroom = $classId
+            ? Classroom::ownedBy($userId)->find($classId)
+            : Classroom::ownedBy($userId)->first();
+
+        $subject = $subjectId
+            ? Subject::ownedBy($userId)->find($subjectId)
+            : Subject::ownedBy($userId)->first();
+
+        if (! $classroom || ! $subject) {
+            return;
+        }
+
+        $existingCount = AssessmentComponent::ownedBy($userId)
+            ->where('class_id', $classroom->id)
+            ->where('subject_id', $subject->id)
+            ->count();
+
+        if ($existingCount > 0) {
+            return;
+        }
+
+        $count = count($componentNames);
+        if ($count < 1) {
+            return;
+        }
+
+        $baseWeight = floor((100 / $count) * 100) / 100;
+        $remainder = round(100 - ($baseWeight * $count), 2);
+
+        foreach ($componentNames as $idx => $name) {
+            $weight = $idx === ($count - 1) ? round($baseWeight + $remainder, 2) : $baseWeight;
+            AssessmentComponent::create([
+                'user_id' => $userId,
+                'class_id' => $classroom->id,
+                'subject_id' => $subject->id,
+                'name' => $name,
+                'weight_percentage' => $weight,
+                'sort_order' => $idx + 1,
+            ]);
+        }
     }
 }

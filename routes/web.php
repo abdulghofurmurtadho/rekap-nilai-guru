@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AcademicYearController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\AssessmentComponentController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentImportController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TrashController;
+use App\Http\Controllers\VoucherRedemptionController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -49,6 +51,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
     Route::put('/users/{user}/reset-password', [UserManagementController::class, 'resetPassword'])->name('users.reset-password');
     Route::post('/users/{user}/toggle-active', [UserManagementController::class, 'toggleActive'])->name('users.toggle-active');
+    Route::post('/users/{user}/vip', [UserManagementController::class, 'updateVip'])->name('users.update-vip');
+
+    Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
+    Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
+    Route::delete('/vouchers/{voucher}', [VoucherController::class, 'destroy'])->name('vouchers.destroy');
 });
 
 // Rute Aplikasi Guru (Khusus role = 'teacher', Admin otomatis diarahkan ke /admin/users)
@@ -58,6 +65,9 @@ Route::middleware(['auth', 'teacher'])->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
+    // Penukaran Kode Voucher VIP oleh Guru
+    Route::post('/subscription/redeem', [VoucherRedemptionController::class, 'redeem'])->name('subscription.redeem');
 
     // Data Master: Tahun Ajaran & Semester
     Route::get('/academic-years', [AcademicYearController::class, 'index'])->name('academic-years.index');

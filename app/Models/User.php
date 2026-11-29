@@ -22,6 +22,8 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'is_vip_lifetime',
+        'vip_expires_at',
         'nip_nuptk',
         'school_name',
         'principal_name',
@@ -45,6 +47,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'is_vip_lifetime' => 'boolean',
+            'vip_expires_at' => 'datetime',
         ];
     }
 
@@ -56,6 +60,28 @@ class User extends Authenticatable
     public function isTeacher(): bool
     {
         return $this->role === 'teacher';
+    }
+
+    public function isVip(): bool
+    {
+        if ((bool) $this->is_vip_lifetime) {
+            return true;
+        }
+
+        return $this->vip_expires_at !== null && $this->vip_expires_at->isFuture();
+    }
+
+    public function vipStatusLabel(): string
+    {
+        if ((bool) $this->is_vip_lifetime) {
+            return 'VIP Selamanya';
+        }
+
+        if ($this->vip_expires_at !== null && $this->vip_expires_at->isFuture()) {
+            return 'VIP Aktif (s.d. '.$this->vip_expires_at->format('d M Y').')';
+        }
+
+        return 'Akun Reguler (Gratis)';
     }
 
     public function academicYears(): HasMany

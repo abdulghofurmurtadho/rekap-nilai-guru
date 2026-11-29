@@ -89,7 +89,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('reports.export.excel', $exportParams) }}"
                    class="inline-flex items-center gap-1.5 rounded-lg bg-tertiary-container px-3.5 py-2 text-xs font-semibold text-white hover:bg-tertiary">
-                    <span>Unduh Excel (.xlsx)</span>
+                    <span>Download Excel (Format Standar)</span>
                 </a>
                 <a href="{{ route('reports.export.csv', $exportParams) }}"
                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
@@ -111,35 +111,42 @@
         {{-- Panel Export Format Sekolah (.xlsx) --}}
         <section class="mb-6 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h2 class="text-sm font-semibold text-on-surface">Export Format Sekolah (.xlsx Custom)</h2>
+                <div class="flex items-center gap-2">
+                    <h2 class="text-sm font-semibold text-on-surface">Download Excel (Format Sekolah Sendiri)</h2>
+                    <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800">VIP</span>
+                </div>
                 <p class="text-xs text-on-surface-variant mt-0.5">
-                    Isi nilai siswa kelas ini langsung ke dalam file template Excel resmi sekolah Anda tanpa merusak format, logo, maupun rumus aslinya.
+                    Isi nilai siswa kelas ini langsung ke dalam file contoh Excel resmi sekolah Anda secara otomatis (lengkap dengan rumus &amp; tanda tangan).
                 </p>
             </div>
 
-            @if (isset($schoolTemplates) && $schoolTemplates->isNotEmpty())
+            @if (Auth::user()?->isVip() && isset($schoolTemplates) && $schoolTemplates->isNotEmpty())
                 <form method="GET" action="{{ route('school-templates.export') }}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
                     <input type="hidden" name="class_id" value="{{ $selectedClass->id }}">
                     <input type="hidden" name="subject_id" value="{{ $selectedSubject->id }}">
                     @if ($topicSummary !== '')
                         <input type="hidden" name="topic" value="{{ $topicSummary }}">
                     @endif
-                    <select name="template_id"
-                            aria-label="Pilih Template Format Sekolah"
-                            class="rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs font-medium text-on-surface focus:border-primary focus:outline-none">
-                        @foreach ($schoolTemplates as $tpl)
-                            <option value="{{ $tpl->id }}">{{ $tpl->name }}</option>
-                        @endforeach
-                    </select>
+                    @if ($schoolTemplates->count() > 1)
+                        <select name="template_id"
+                                aria-label="Pilih Template Format Sekolah"
+                                class="rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs font-medium text-on-surface focus:border-primary focus:outline-none">
+                            @foreach ($schoolTemplates as $tpl)
+                                <option value="{{ $tpl->id }}">{{ $tpl->name }}</option>
+                            @endforeach
+                        </select>
+                    @else
+                        <input type="hidden" name="template_id" value="{{ $schoolTemplates->first()->id }}">
+                    @endif
                     <button type="submit"
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-3.5 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer whitespace-nowrap">
-                        <span>Unduh Excel Format Sekolah</span>
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer whitespace-nowrap">
+                        <span>Download Excel (Format Sekolah Sendiri)</span>
                     </button>
                 </form>
             @else
                 <a href="{{ route('school-templates.index') }}"
-                   class="inline-flex items-center gap-1.5 rounded-lg border border-surface-container bg-surface-container-low px-3.5 py-2 text-xs font-semibold text-primary hover:bg-surface-container shrink-0">
-                    <span>+ Unggah Template Format Sekolah</span>
+                   class="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary shrink-0">
+                    <span>Download Excel (Format Sekolah Sendiri) &rarr;</span>
                 </a>
             @endif
         </section>

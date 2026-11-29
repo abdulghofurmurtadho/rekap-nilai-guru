@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class UserManagementController extends Controller
@@ -36,6 +37,13 @@ class UserManagementController extends Controller
         $totalTeachers = User::query()->where('role', 'teacher')->count();
         $activeTeachers = User::query()->where('role', 'teacher')->where('is_active', true)->count();
         $inactiveTeachers = User::query()->where('role', 'teacher')->where('is_active', false)->count();
+        $vipTeachers = User::query()
+            ->where('role', 'teacher')
+            ->where(function ($q): void {
+                $q->where('is_vip_lifetime', true)
+                    ->orWhere('vip_expires_at', '>', now());
+            })
+            ->count();
 
         return view('admin.users.index', [
             'teachers' => $teachers,
@@ -43,6 +51,7 @@ class UserManagementController extends Controller
             'totalTeachers' => $totalTeachers,
             'activeTeachers' => $activeTeachers,
             'inactiveTeachers' => $inactiveTeachers,
+            'vipTeachers' => $vipTeachers,
         ]);
     }
 
@@ -54,6 +63,7 @@ class UserManagementController extends Controller
             'password' => ['required', 'string', 'min:8'],
             'school_name' => ['nullable', 'string', 'max:150'],
             'nip_nuptk' => ['nullable', 'string', 'max:50'],
+            'vip_mode' => ['nullable', 'string', Rule::in(['none', 'days_30', 'days_180', 'lifetime'])],
         ];
 
         if ($request->has('password_confirmation')) {
@@ -62,12 +72,22 @@ class UserManagementController extends Controller
 
         $validated = $request->validate($rules);
 
+        $vipMode = $validated['vip_mode'] ?? 'none';
+        $isVipLifetime = $vipMode === 'lifetime';
+        $vipExpiresAt = match ($vipMode) {
+            'days_30' => now()->addDays(30),
+            'days_180' => now()->addDays(180),
+            default => null,
+        };
+
         $teacher = User::create([
             'name' => trim($validated['name']),
             'email' => strtolower(trim($validated['email'])),
             'password' => Hash::make($validated['password']),
             'role' => 'teacher',
             'is_active' => true,
+            'is_vip_lifetime' => $isVipLifetime,
+            'vip_expires_at' => $vipExpiresAt,
             'school_name' => isset($validated['school_name']) && trim($validated['school_name']) !== ''
                 ? trim($validated['school_name'])
                 : null,
@@ -139,5 +159,51 @@ class UserManagementController extends Controller
 
         return redirect()->route('admin.users.index')
             ->with('status', 'Akun guru "'.$targetUser->name.'" berhasil '.$statusLabel.'.');
+    }
+
+    public function updateVip(Request $request, int $user): RedirectResponse
+    {
+        $targetUser = User::query()->where('role', 'teacher')->findOrFail($user);
+
+        $validated = $request->validate([
+            'vip_action' => ['required', 'string', Rule::in(['lifetime', 'add_30_days', 'add_180_days', 'revoke'])],
+        ]);
+
+        $action = $validated['vip_action'];
+
+        if ($action === 'lifetime') {
+            $targetUser->update([
+                'is_vip_lifetime' => true,
+                'vip_expires_at' => null,
+            ]);
+            $msg = 'Status VIP Selamanya berhasil diaktifkan untuk "'.$targetUser->name.'".';
+        } elseif ($action === 'add_30_days' || $action === 'add_180_days') {
+            $days = $action === 'add_180_days' ? 180 : 30;
+            $baseDate = ($targetUser->vip_expires_at !== null && $targetUser->vip_expires_at->isFuture())
+                ? $targetUser->vip_expires_at->copy()
+                : now();
+
+            $targetUser->update([
+                'is_vip_lifetime' => false,
+                'vip_expires_at' => $baseDate->addDays($days),
+            ]);
+            $msg = 'Status VIP akun "'.$targetUser->name.'" berhasil ditambah '.$days.' hari (s.d. '.$targetUser->fresh()->vip_expires_at->format('d M Y').').';
+        } else {
+            $targetUser->update([
+                'is_vip_lifetime' => false,
+                'vip_expires_at' => null,
+            ]);
+            $msg = 'Status VIP akun "'.$targetUser->name.'" telah dicabut (kembali ke Akun Gratis).';
+        }
+
+        AuditLogger::log(
+            (int) Auth::id(),
+            'ADMIN_UPDATE_TEACHER_VIP',
+            'User',
+            $targetUser->id,
+            "Admin memperbarui status VIP guru {$targetUser->name} ({$targetUser->email}): {$action}."
+        );
+
+        return redirect()->route('admin.users.index')->with('status', $msg);
     }
 }

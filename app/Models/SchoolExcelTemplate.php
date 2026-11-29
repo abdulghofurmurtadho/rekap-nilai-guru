@@ -17,14 +17,17 @@ class SchoolExcelTemplate extends Model
         'original_filename',
         'sheet_name',
         'start_row',
+        'sample_row_count',
         'header_mapping',
         'column_mapping',
+        'detected_summary',
     ];
 
     protected function casts(): array
     {
         return [
             'start_row' => 'integer',
+            'sample_row_count' => 'integer',
             'header_mapping' => 'array',
             'column_mapping' => 'array',
         ];
