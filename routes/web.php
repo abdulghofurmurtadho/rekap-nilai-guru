@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\AcademicYearController;
+use App\Http\Controllers\Admin\PasswordResetTicketController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\AssessmentComponentController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetRequestController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ClassroomController;
@@ -45,6 +47,11 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/register', [RegisteredUserController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('register.store');
+
+    Route::get('/forgot-password', [PasswordResetRequestController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetRequestController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('password.request.store');
 });
 
 Route::middleware('auth')->group(function (): void {
@@ -64,6 +71,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
     Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
     Route::delete('/vouchers/{voucher}', [VoucherController::class, 'destroy'])->name('vouchers.destroy');
+
+    Route::get('/password-requests', [PasswordResetTicketController::class, 'index'])->name('password-requests.index');
+    Route::post('/password-requests/{ticket}/resolve', [PasswordResetTicketController::class, 'resolve'])->name('password-requests.resolve');
+    Route::post('/password-requests/{ticket}/reject', [PasswordResetTicketController::class, 'reject'])->name('password-requests.reject');
 });
 
 // Rute Aplikasi Guru (Khusus role = 'teacher', Admin otomatis diarahkan ke /admin/users)

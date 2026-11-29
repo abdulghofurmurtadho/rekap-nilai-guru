@@ -53,11 +53,26 @@
                 <div class="px-2.5 pb-1 text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">
                     Administrasi Sistem
                 </div>
+                @php
+                    $pendingResetTicketsCount = \App\Models\PasswordResetRequest::pending()->count();
+                @endphp
                 <nav class="space-y-1" aria-label="Menu Administrator">
                     <a href="{{ route('admin.users.index') }}"
                        class="flex items-center gap-3 px-3 py-2 text-sm transition-colors duration-150 {{ request()->routeIs('admin.users.*') ? $navActive : $navIdle }}">
                         <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
                         <span>Manajemen Akun Guru</span>
+                    </a>
+                    <a href="{{ route('admin.password-requests.index') }}"
+                       class="flex items-center justify-between gap-2 px-3 py-2 text-sm transition-colors duration-150 {{ request()->routeIs('admin.password-requests.*') ? $navActive : $navIdle }}">
+                        <span class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-[20px]">lock_reset</span>
+                            <span>Permintaan Reset</span>
+                        </span>
+                        @if ($pendingResetTicketsCount > 0)
+                            <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold">
+                                {{ $pendingResetTicketsCount }}
+                            </span>
+                        @endif
                     </a>
                     <a href="{{ route('admin.vouchers.index') }}"
                        class="flex items-center gap-3 px-3 py-2 text-sm transition-colors duration-150 {{ request()->routeIs('admin.vouchers.*') ? $navActive : $navIdle }}">

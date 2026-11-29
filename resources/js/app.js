@@ -143,3 +143,50 @@ document.addEventListener('click', (event) => {
         eyeOff.classList.toggle('hidden', !isHidden);
     }
 });
+
+// Acak kata sandi otomatis (tanpa inline JS): tombol dengan atribut data-generate-password="inputId"
+document.addEventListener('click', (event) => {
+    const btn = event.target instanceof Element ? event.target.closest('[data-generate-password]') : null;
+    if (!(btn instanceof HTMLElement)) {
+        return;
+    }
+
+    const targetId = btn.dataset.generatePassword;
+    const input = targetId ? document.getElementById(targetId) : null;
+    if (!(input instanceof HTMLInputElement)) {
+        return;
+    }
+
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    const length = 10;
+    let password = '';
+
+    if (window.crypto && window.crypto.getRandomValues) {
+        const randomValues = new Uint32Array(length);
+        window.crypto.getRandomValues(randomValues);
+        for (let i = 0; i < length; i++) {
+            password += chars[randomValues[i] % chars.length];
+        }
+    } else {
+        for (let i = 0; i < length; i++) {
+            password += chars[Math.floor(Math.random() * chars.length)];
+        }
+    }
+
+    input.value = password;
+    input.type = 'text';
+    input.focus();
+
+    const wrapper = input.closest('.relative');
+    const toggleBtn = wrapper ? wrapper.querySelector('[data-toggle-password]') : null;
+    if (toggleBtn instanceof HTMLElement) {
+        toggleBtn.setAttribute('aria-label', 'Sembunyikan kata sandi');
+        toggleBtn.setAttribute('aria-pressed', 'true');
+        const eyeOpen = toggleBtn.querySelector('.icon-eye-open');
+        const eyeOff = toggleBtn.querySelector('.icon-eye-off');
+        if (eyeOpen && eyeOff) {
+            eyeOpen.classList.add('hidden');
+            eyeOff.classList.remove('hidden');
+        }
+    }
+});

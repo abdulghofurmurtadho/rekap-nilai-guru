@@ -154,27 +154,17 @@
                         </div>
                     </div>
 
-                    <div class="pt-1 space-y-2">
+                    <div class="pt-1">
                         <div class="flex items-center justify-between gap-2">
                             <label class="flex items-center gap-2 cursor-pointer select-none">
                                 <input type="checkbox" name="remember" value="1" class="w-4 h-4 rounded text-primary focus:ring-primary accent-primary cursor-pointer">
                                 <span class="text-xs font-medium text-on-surface-variant">Ingat saya di perangkat ini</span>
                             </label>
 
-                            <details class="relative group">
-                                <summary class="text-xs font-semibold text-primary hover:underline cursor-pointer list-none">
-                                    Lupa kata sandi?
-                                </summary>
-                                <div class="mt-2 p-3 rounded-lg border border-outline-variant/60 bg-surface-container-low text-xs text-on-surface-variant leading-relaxed shadow-sm">
-                                    <div class="font-semibold text-on-surface mb-1 flex items-center gap-1.5">
-                                        <span class="material-symbols-outlined text-[16px] text-primary">support_agent</span>
-                                        <span>Bantuan Reset Kata Sandi</span>
-                                    </div>
-                                    <p>
-                                        Demi keamanan data nilai siswa Anda, pengaturan ulang kata sandi dilakukan melalui <strong>Admin / Pengelola Sistem</strong>. Silakan hubungi Admin dengan menyebutkan <strong>Nama Lengkap</strong> dan <strong>Alamat Email</strong> akun Anda agar kata sandi baru dapat segera dibuatkan.
-                                    </p>
-                                </div>
-                            </details>
+                            <a href="{{ route('password.request') }}"
+                               class="text-xs font-semibold text-primary hover:underline">
+                                Lupa kata sandi?
+                            </a>
                         </div>
                     </div>
 
