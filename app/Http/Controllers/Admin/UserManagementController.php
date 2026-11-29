@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
@@ -52,6 +53,7 @@ class UserManagementController extends Controller
             'activeTeachers' => $activeTeachers,
             'inactiveTeachers' => $inactiveTeachers,
             'vipTeachers' => $vipTeachers,
+            'vipModeEnabled' => SystemSetting::isVipModeEnabled(),
         ]);
     }
 
@@ -205,5 +207,28 @@ class UserManagementController extends Controller
         );
 
         return redirect()->route('admin.users.index')->with('status', $msg);
+    }
+
+    public function toggleVipMode(): RedirectResponse
+    {
+        $current = SystemSetting::isVipModeEnabled();
+        $next = ! $current;
+
+        SystemSetting::setVipModeEnabled($next);
+
+        $modeLabel = $next
+            ? 'DIAKTIFKAN (Fitur Template Sekolah Khusus Akun VIP & Kode Voucher Ditampilkan)'
+            : 'DINONAKTIFKAN / Mode Perkenalan (Semua Fitur Gratis untuk Semua Guru & Tampilan VIP Disembunyikan)';
+
+        AuditLogger::log(
+            (int) Auth::id(),
+            'ADMIN_TOGGLE_VIP_MODE',
+            'SystemSetting',
+            null,
+            "Admin mengubah sakelar global Mode Berbayar (VIP) menjadi: {$modeLabel}."
+        );
+
+        return redirect()->route('admin.users.index')
+            ->with('status', 'Status Mode Berbayar (VIP) berhasil '.$modeLabel.'.');
     }
 }

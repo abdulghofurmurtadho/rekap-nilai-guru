@@ -71,6 +71,19 @@ class User extends Authenticatable
         return $this->vip_expires_at !== null && $this->vip_expires_at->isFuture();
     }
 
+    /**
+     * Determine whether the teacher can access Pro/VIP features (such as Zero-Config School Excel Templates).
+     * When global VIP Mode is disabled (default introductory/beta period), returns true for ALL teachers.
+     */
+    public function canAccessProFeatures(): bool
+    {
+        if (! SystemSetting::isVipModeEnabled()) {
+            return true;
+        }
+
+        return $this->isVip();
+    }
+
     public function vipStatusLabel(): string
     {
         if ((bool) $this->is_vip_lifetime) {

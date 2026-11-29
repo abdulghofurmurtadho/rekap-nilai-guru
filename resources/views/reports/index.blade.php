@@ -113,14 +113,16 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="text-sm font-semibold text-on-surface">Download Excel (Format Sekolah Sendiri)</h2>
-                    <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800">VIP</span>
+                    @if (\App\Models\SystemSetting::isVipModeEnabled())
+                        <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800">VIP</span>
+                    @endif
                 </div>
                 <p class="text-xs text-on-surface-variant mt-0.5">
                     Isi nilai siswa kelas ini langsung ke dalam file contoh Excel resmi sekolah Anda secara otomatis (lengkap dengan rumus &amp; tanda tangan).
                 </p>
             </div>
 
-            @if (Auth::user()?->isVip() && isset($schoolTemplates) && $schoolTemplates->isNotEmpty())
+            @if (Auth::user()?->canAccessProFeatures() && isset($schoolTemplates) && $schoolTemplates->isNotEmpty())
                 <form method="GET" action="{{ route('school-templates.export') }}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
                     <input type="hidden" name="class_id" value="{{ $selectedClass->id }}">
                     <input type="hidden" name="subject_id" value="{{ $selectedSubject->id }}">

@@ -10,38 +10,40 @@
         </p>
     </div>
 
-    {{-- Kartu Status Keanggotaan & Aktivasi Kode Voucher VIP --}}
-    <section class="mb-6 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Status Keanggotaan:</span>
-                <span class="inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold {{ $user->isVip() ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700' }}">
-                    <span class="material-symbols-outlined text-[15px]">workspace_premium</span>
-                    <span>{{ $user->vipStatusLabel() }}</span>
-                </span>
+    {{-- Kartu Status Keanggotaan & Aktivasi Kode Voucher VIP (Hanya Tampil Jika Mode VIP Diaktifkan Admin) --}}
+    @if (\App\Models\SystemSetting::isVipModeEnabled())
+        <section class="mb-6 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Status Keanggotaan:</span>
+                    <span class="inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold {{ $user->isVip() ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700' }}">
+                        <span class="material-symbols-outlined text-[15px]">workspace_premium</span>
+                        <span>{{ $user->vipStatusLabel() }}</span>
+                    </span>
+                </div>
+                <p class="text-xs text-on-surface-variant leading-relaxed">
+                    Punya <strong>Kode Voucher VIP</strong>? Masukkan di sebelah kanan untuk membuka fitur <strong>Tiru Format Excel Sekolah Otomatis</strong>.
+                </p>
+                @error('code')
+                    <p class="text-xs font-semibold text-red-600">{{ $message }}</p>
+                @enderror
             </div>
-            <p class="text-xs text-on-surface-variant leading-relaxed">
-                Punya <strong>Kode Voucher VIP</strong>? Masukkan di sebelah kanan untuk membuka fitur <strong>Tiru Format Excel Sekolah Otomatis</strong>.
-            </p>
-            @error('code')
-                <p class="text-xs font-semibold text-red-600">{{ $message }}</p>
-            @enderror
-        </div>
 
-        <form method="POST" action="{{ route('subscription.redeem') }}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-            @csrf
-            <input type="text"
-                   name="code"
-                   required
-                   maxlength="60"
-                   placeholder="Masukkan Kode Voucher VIP..."
-                   class="w-full sm:w-56 rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs uppercase font-semibold focus:border-primary focus:outline-none">
-            <button type="submit"
-                    class="rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer whitespace-nowrap">
-                Aktifkan Voucher VIP
-            </button>
-        </form>
-    </section>
+            <form method="POST" action="{{ route('subscription.redeem') }}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+                @csrf
+                <input type="text"
+                       name="code"
+                       required
+                       maxlength="60"
+                       placeholder="Masukkan Kode Voucher VIP..."
+                       class="w-full sm:w-56 rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs uppercase font-semibold focus:border-primary focus:outline-none">
+                <button type="submit"
+                        class="rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer whitespace-nowrap">
+                    Aktifkan Voucher VIP
+                </button>
+            </form>
+        </section>
+    @endif
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <section class="lg:col-span-2 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm">

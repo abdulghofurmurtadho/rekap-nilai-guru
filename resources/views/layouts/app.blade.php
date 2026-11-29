@@ -82,7 +82,9 @@
                             <span class="material-symbols-outlined text-[20px]">table_view</span>
                             <span>Template Sekolah</span>
                         </span>
-                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold {{ $currentUser->isVip() ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-800' }}">VIP</span>
+                        @if (\App\Models\SystemSetting::isVipModeEnabled())
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold {{ $currentUser->isVip() ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-800' }}">VIP</span>
+                        @endif
                     </a>
                     <a href="{{ route('students.index') }}"
                        class="flex items-center gap-3 px-3 py-2 text-sm transition-colors duration-150 {{ request()->routeIs('students.index') ? $navActive : $navIdle }}">
@@ -168,11 +170,13 @@
                 <div class="min-w-0">
                     <div class="text-xs font-semibold text-on-surface truncate">{{ $currentUser->name }}</div>
                     <div class="text-[11px] text-on-surface-variant truncate">{{ $currentUser->school_name ?: 'Sekolah belum diatur' }}</div>
-                    <div class="mt-0.5">
-                        <span class="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold {{ $currentUser->isVip() ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700' }}">
-                            {{ $currentUser->vipStatusLabel() }}
-                        </span>
-                    </div>
+                    @if (\App\Models\SystemSetting::isVipModeEnabled())
+                        <div class="mt-0.5">
+                            <span class="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold {{ $currentUser->isVip() ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700' }}">
+                                {{ $currentUser->vipStatusLabel() }}
+                            </span>
+                        </div>
+                    @endif
                 </div>
             </div>
 

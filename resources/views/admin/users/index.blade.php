@@ -35,6 +35,57 @@
         </div>
     @endif
 
+    {{-- Kartu Kontrol Sakelar Global Status Mode Berbayar (VIP) --}}
+    @php
+        $isVipModeActive = $vipModeEnabled ?? \App\Models\SystemSetting::isVipModeEnabled();
+    @endphp
+    <section class="mb-6 rounded-xl border {{ $isVipModeActive ? 'border-indigo-200 bg-indigo-50/60' : 'border-emerald-200 bg-emerald-50/60' }} p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] {{ $isVipModeActive ? 'text-indigo-700' : 'text-emerald-700' }}">
+                    {{ $isVipModeActive ? 'lock' : 'lock_open' }}
+                </span>
+                <h2 class="font-headline text-sm sm:text-base font-bold text-on-surface">Status Mode Berbayar (VIP)</h2>
+                @if ($isVipModeActive)
+                    <span class="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-800">
+                        AKTIF — Mode Monetisasi &amp; Voucher VIP
+                    </span>
+                @else
+                    <span class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                        NONAKTIF — Mode Perkenalan (Semua Fitur Gratis untuk Semua Guru)
+                    </span>
+                @endif
+            </div>
+            <p class="text-xs text-on-surface-variant leading-relaxed">
+                @if ($isVipModeActive)
+                    Saat ini <strong>Mode Berbayar (VIP) sedang Aktif</strong>. Guru Reguler melihat opsi penukaran Kode Voucher VIP untuk membuka fitur <em>Tiru Format Excel Sekolah Otomatis</em>.
+                @else
+                    Saat ini aplikasi berjalan dalam <strong>Mode Perkenalan (Semua Fitur Gratis untuk Semua Guru)</strong>. Seluruh label VIP, badge berbayar, dan form kode voucher disembunyikan dari halaman guru, serta semua fitur terbuka penuh 100%.
+                @endif
+            </p>
+        </div>
+
+        <form method="POST"
+              action="{{ route('admin.settings.toggle-vip-mode') }}"
+              data-confirm="{{ $isVipModeActive ? 'Matikan Mode Berbayar (VIP) dan buka semua fitur gratis untuk seluruh guru?' : 'Aktifkan Mode Berbayar (VIP)? Fitur Template Format Sekolah akan dikunci khusus untuk guru berstatus VIP / pemegang Kode Voucher.' }}"
+              class="shrink-0">
+            @csrf
+            @if ($isVipModeActive)
+                <button type="submit"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px]">lock_open</span>
+                    <span>Matikan Mode VIP (Gratis Semua)</span>
+                </button>
+            @else
+                <button type="submit"
+                        class="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px]">workspace_premium</span>
+                    <span>Aktifkan Mode Berbayar (VIP)</span>
+                </button>
+            @endif
+        </form>
+    </section>
+
     {{-- Kartu Ringkasan Statistik Akun Guru --}}
     <section class="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 shadow-sm flex items-center gap-3.5">

@@ -15,7 +15,7 @@
                    class="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs font-semibold text-on-surface hover:bg-surface-container-low">
                     <span>Download Excel (Format Standar)</span>
                 </a>
-                @if (Auth::user()?->isVip() && isset($schoolTemplates) && $schoolTemplates->isNotEmpty())
+                @if (Auth::user()?->canAccessProFeatures() && isset($schoolTemplates) && $schoolTemplates->isNotEmpty())
                     <form method="GET" action="{{ route('school-templates.export') }}" class="inline-flex items-center gap-1.5">
                         <input type="hidden" name="class_id" value="{{ $selectedClass->id }}">
                         <input type="hidden" name="subject_id" value="{{ $selectedSubject->id }}">

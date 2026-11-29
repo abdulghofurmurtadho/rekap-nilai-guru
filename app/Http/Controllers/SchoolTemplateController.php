@@ -46,8 +46,8 @@ class SchoolTemplateController extends Controller
         ExcelTemplateAnalyzerService $analyzerService
     ): RedirectResponse {
         $user = Auth::user();
-        if (! $user || ! $user->isVip()) {
-            abort(403, 'Fitur Tiru Format Excel Sekolah Otomatis khusus untuk akun VIP. Silakan tukarkan Kode Voucher VIP Anda.');
+        if (! $user || ! $user->canAccessProFeatures()) {
+            abort(403, 'Fitur Tiru Format Excel Sekolah Otomatis khusus untuk akun VIP.');
         }
 
         $userId = (int) $user->id;
@@ -155,7 +155,7 @@ class SchoolTemplateController extends Controller
         ExcelTemplateAnalyzerService $analyzerService
     ): RedirectResponse {
         $user = Auth::user();
-        if (! $user || ! $user->isVip()) {
+        if (! $user || ! $user->canAccessProFeatures()) {
             abort(403, 'Fitur Tiru Format Excel Sekolah Otomatis khusus untuk akun VIP.');
         }
 
@@ -289,7 +289,7 @@ class SchoolTemplateController extends Controller
         SchoolTemplateExportService $exportService
     ): Response {
         $user = Auth::user();
-        if (! $user || ! $user->isVip()) {
+        if (! $user || ! $user->canAccessProFeatures()) {
             abort(403, 'Fitur Tiru Format Excel Sekolah Otomatis khusus untuk akun VIP.');
         }
 

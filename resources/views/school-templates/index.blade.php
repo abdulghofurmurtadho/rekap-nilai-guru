@@ -5,17 +5,21 @@
 @section('content')
     @php
         $currentUser = Auth::user();
+        $vipModeEnabled = \App\Models\SystemSetting::isVipModeEnabled();
         $isVip = $currentUser && $currentUser->isVip();
+        $canAccessPro = $currentUser && $currentUser->canAccessProFeatures();
     @endphp
 
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <div class="flex flex-wrap items-center gap-2">
                 <h1 class="font-headline text-xl sm:text-2xl font-bold text-on-surface">Tiru Format Excel Sekolah Otomatis (.xlsx)</h1>
-                <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold {{ $isVip ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-900' }}">
-                    <span class="material-symbols-outlined text-[15px]">workspace_premium</span>
-                    <span>{{ $currentUser->vipStatusLabel() }}</span>
-                </span>
+                @if ($vipModeEnabled)
+                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold {{ $isVip ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-900' }}">
+                        <span class="material-symbols-outlined text-[15px]">workspace_premium</span>
+                        <span>{{ $currentUser->vipStatusLabel() }}</span>
+                    </span>
+                @endif
             </div>
             <p class="text-sm text-on-surface-variant mt-1">
                 Cukup unggah <strong>1 file contoh rekap nilai lama sekolah Anda yang sudah terisi</strong>. Sistem otomatis mempelajari letak tabel, menghapus nama siswa lama, menyesuaikan jumlah baris kelas baru, menjaga rumus asli, dan menggeser tanda tangan Kepala Sekolah dengan rapi!
@@ -41,40 +45,42 @@
         </div>
     @endif
 
-    {{-- Banner / Kartu Penukaran Kode Voucher VIP --}}
-    <section class="mb-6 rounded-xl border border-surface-container bg-surface-container-low p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="space-y-1">
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-[20px] text-primary">confirmation_number</span>
-                <h2 class="text-sm font-bold text-on-surface">
-                    {{ $isVip ? 'Status VIP Anda Aktif — Punya Kode Voucher Tambahan?' : 'Aktifkan Fitur VIP dengan Kode Voucher' }}
-                </h2>
+    @if ($vipModeEnabled)
+        {{-- Banner / Kartu Penukaran Kode Voucher VIP (Hanya tampil saat Mode VIP Aktif) --}}
+        <section class="mb-6 rounded-xl border border-surface-container bg-surface-container-low p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[20px] text-primary">confirmation_number</span>
+                    <h2 class="text-sm font-bold text-on-surface">
+                        {{ $isVip ? 'Status VIP Anda Aktif — Punya Kode Voucher Tambahan?' : 'Aktifkan Fitur VIP dengan Kode Voucher' }}
+                    </h2>
+                </div>
+                <p class="text-xs text-on-surface-variant leading-relaxed">
+                    @if ($isVip)
+                        Akun Anda saat ini berstatus <strong>{{ $currentUser->vipStatusLabel() }}</strong>. Seluruh fitur Tiru Format Excel Sekolah Otomatis sudah terbuka penuh.
+                    @else
+                        Semua fitur inti (Input Nilai, Remedial, Deskripsi Rapor, Cetak Rapor &amp; Download Excel Standar) <strong>100% Gratis</strong>. Masukkan Kode Voucher VIP di samping untuk membuka fitur <strong>Tiru Format Excel Sekolah Otomatis</strong>.
+                    @endif
+                </p>
             </div>
-            <p class="text-xs text-on-surface-variant leading-relaxed">
-                @if ($isVip)
-                    Akun Anda saat ini berstatus <strong>{{ $currentUser->vipStatusLabel() }}</strong>. Seluruh fitur Tiru Format Excel Sekolah Otomatis sudah terbuka penuh.
-                @else
-                    Semua fitur inti (Input Nilai, Remedial, Deskripsi Rapor, Cetak Rapor &amp; Download Excel Standar) <strong>100% Gratis</strong>. Masukkan Kode Voucher VIP di samping untuk membuka fitur <strong>Tiru Format Excel Sekolah Otomatis</strong>.
-                @endif
-            </p>
-        </div>
 
-        <form method="POST" action="{{ route('subscription.redeem') }}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-            @csrf
-            <input type="text"
-                   name="code"
-                   required
-                   maxlength="60"
-                   placeholder="Ketik Kode Voucher VIP..."
-                   class="w-full sm:w-56 rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs uppercase font-semibold focus:border-primary focus:outline-none">
-            <button type="submit"
-                    class="rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer whitespace-nowrap">
-                Tukar Kode Voucher
-            </button>
-        </form>
-    </section>
+            <form method="POST" action="{{ route('subscription.redeem') }}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+                @csrf
+                <input type="text"
+                       name="code"
+                       required
+                       maxlength="60"
+                       placeholder="Ketik Kode Voucher VIP..."
+                       class="w-full sm:w-56 rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs uppercase font-semibold focus:border-primary focus:outline-none">
+                <button type="submit"
+                        class="rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer whitespace-nowrap">
+                    Tukar Kode Voucher
+                </button>
+            </form>
+        </section>
+    @endif
 
-    @if (! $isVip)
+    @if (! $canAccessPro)
         {{-- Tampilan Pratinjau Ramah untuk Guru Akun Reguler (Gratis) --}}
         <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-6 sm:p-8 shadow-sm text-center max-w-3xl mx-auto my-4 space-y-4">
             <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center mx-auto">
