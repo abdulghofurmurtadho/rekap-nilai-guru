@@ -6,6 +6,7 @@ use App\Models\AcademicYear;
 use App\Models\AssessmentComponent;
 use App\Models\Classroom;
 use App\Models\GradeSummary;
+use App\Models\SchoolExcelTemplate;
 use App\Models\Student;
 use App\Models\StudentScore;
 use App\Models\Subject;
@@ -143,6 +144,10 @@ class GradeController extends Controller
             })->values();
         }
 
+        $schoolTemplates = SchoolExcelTemplate::ownedBy($userId)
+            ->orderBy('name')
+            ->get();
+
         return view('grades.index', compact(
             'academicYears',
             'selectedYearId',
@@ -158,6 +163,7 @@ class GradeController extends Controller
             'scoreMatrix',
             'summariesMap',
             'stats',
+            'schoolTemplates',
         ));
     }
 

@@ -16,11 +16,19 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(AdminSeeder::class);
+
+        if (User::where('email', 'guru@sekolah.sch.id')->exists()) {
+            return;
+        }
+
         $teacher = User::create([
             'name' => 'Budi Santoso, S.Pd.',
             'email' => 'guru@sekolah.sch.id',
             'email_verified_at' => now(),
             'password' => Hash::make('password123'),
+            'role' => 'teacher',
+            'is_active' => true,
             'nip_nuptk' => '198504122010011005',
             'school_name' => 'SMP Negeri 1 Nusantara',
             'principal_name' => 'Drs. Hendra Wijaya, M.Pd.',

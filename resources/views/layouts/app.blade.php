@@ -76,6 +76,11 @@
                         <span class="material-symbols-outlined text-[20px]">description</span>
                         <span>Export &amp; Laporan</span>
                     </a>
+                    <a href="{{ route('school-templates.index') }}"
+                       class="flex items-center gap-3 px-3 py-2 text-sm transition-colors duration-150 {{ request()->routeIs('school-templates.*') ? $navActive : $navIdle }}">
+                        <span class="material-symbols-outlined text-[20px]">table_view</span>
+                        <span>Template Sekolah</span>
+                    </a>
                     <a href="{{ route('students.index') }}"
                        class="flex items-center gap-3 px-3 py-2 text-sm transition-colors duration-150 {{ request()->routeIs('students.index') ? $navActive : $navIdle }}">
                         <span class="material-symbols-outlined text-[20px]">group</span>

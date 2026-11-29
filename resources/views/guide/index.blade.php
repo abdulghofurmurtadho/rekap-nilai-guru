@@ -141,12 +141,16 @@
                 <div class="flex-1">
                     <h3 class="text-base font-semibold text-slate-900">Unduh File Excel (.xlsx) atau Cetak Laporan Siap Tanda Tangan</h3>
                     <p class="mt-1 text-sm text-slate-600 leading-relaxed">
-                        Jika nilai sudah lengkap, buka menu <strong>Export &amp; Laporan</strong>. Anda dapat mengunduh file <strong>Excel (.xlsx)</strong> atau <strong>CSV</strong> yang sudah rapi dengan kop sekolah dan statistik kelas, atau memilih <strong>Print View (A4 / F4)</strong> untuk mencetak langsung maupun menyimpan sebagai PDF lengkap dengan blok tanda tangan Kepala Sekolah dan Guru.
+                        Jika nilai sudah lengkap, buka menu <strong>Export &amp; Laporan</strong>. Anda dapat mengunduh file <strong>Excel (.xlsx)</strong> atau <strong>CSV</strong> yang sudah rapi dengan kop sekolah dan statistik kelas, menggunakan <strong>Template Sekolah (.xlsx)</strong> jika sekolah Anda memiliki format file Excel resmi sendiri, atau memilih <strong>Print View (A4 / F4)</strong> untuk mencetak langsung maupun menyimpan sebagai PDF lengkap dengan blok tanda tangan Kepala Sekolah dan Guru.
                     </p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <a href="{{ route('reports.index') }}"
                            class="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-low border border-surface-container px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-container">
                             Buka Export &amp; Laporan &rarr;
+                        </a>
+                        <a href="{{ route('school-templates.index') }}"
+                           class="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                            Atur Template Format Sekolah &rarr;
                         </a>
                     </div>
                 </div>

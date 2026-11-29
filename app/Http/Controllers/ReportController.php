@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AcademicYear;
 use App\Models\Classroom;
+use App\Models\SchoolExcelTemplate;
 use App\Models\Subject;
 use App\Services\AuditLogger;
 use App\Services\GradeExportService;
@@ -60,6 +61,10 @@ class ReportController extends Controller
             $report = $this->exportService->buildReportData($user, $selectedClass, $selectedSubject, $topicSummary);
         }
 
+        $schoolTemplates = SchoolExcelTemplate::ownedBy($userId)
+            ->orderBy('name')
+            ->get();
+
         return view('reports.index', compact(
             'academicYears',
             'selectedYearId',
@@ -69,6 +74,7 @@ class ReportController extends Controller
             'selectedSubject',
             'topicSummary',
             'report',
+            'schoolTemplates',
         ));
     }
 

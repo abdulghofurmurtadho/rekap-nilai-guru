@@ -108,6 +108,42 @@
             </div>
         </section>
 
+        {{-- Panel Export Format Sekolah (.xlsx) --}}
+        <section class="mb-6 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <h2 class="text-sm font-semibold text-on-surface">Export Format Sekolah (.xlsx Custom)</h2>
+                <p class="text-xs text-on-surface-variant mt-0.5">
+                    Isi nilai siswa kelas ini langsung ke dalam file template Excel resmi sekolah Anda tanpa merusak format, logo, maupun rumus aslinya.
+                </p>
+            </div>
+
+            @if (isset($schoolTemplates) && $schoolTemplates->isNotEmpty())
+                <form method="GET" action="{{ route('school-templates.export') }}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+                    <input type="hidden" name="class_id" value="{{ $selectedClass->id }}">
+                    <input type="hidden" name="subject_id" value="{{ $selectedSubject->id }}">
+                    @if ($topicSummary !== '')
+                        <input type="hidden" name="topic" value="{{ $topicSummary }}">
+                    @endif
+                    <select name="template_id"
+                            aria-label="Pilih Template Format Sekolah"
+                            class="rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs font-medium text-on-surface focus:border-primary focus:outline-none">
+                        @foreach ($schoolTemplates as $tpl)
+                            <option value="{{ $tpl->id }}">{{ $tpl->name }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit"
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-3.5 py-2 text-xs font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer whitespace-nowrap">
+                        <span>Unduh Excel Format Sekolah</span>
+                    </button>
+                </form>
+            @else
+                <a href="{{ route('school-templates.index') }}"
+                   class="inline-flex items-center gap-1.5 rounded-lg border border-surface-container bg-surface-container-low px-3.5 py-2 text-xs font-semibold text-primary hover:bg-surface-container shrink-0">
+                    <span>+ Unggah Template Format Sekolah</span>
+                </a>
+            @endif
+        </section>
+
         {{-- Panel Generator Deskripsi Rapor Otomatis (Rule-Based & Ringan) --}}
         <section class="mb-6 rounded-xl border border-surface-container bg-surface-container-low p-5">
             <h2 class="text-sm font-semibold text-slate-900">Generator Deskripsi Rapor Otomatis</h2>

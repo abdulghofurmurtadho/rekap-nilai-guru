@@ -1,0 +1,294 @@
+@extends('layouts.admin')
+
+@section('title', 'Manajemen Akun Guru')
+
+@section('content')
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h1 class="font-headline text-xl sm:text-2xl font-bold text-on-surface">Manajemen Akun Guru</h1>
+            <p class="text-sm text-on-surface-variant mt-0.5">
+                Kelola akun guru pengampu, tambahkan akun guru baru, reset kata sandi, atau atur status aktif/nonaktif akun.
+            </p>
+        </div>
+    </div>
+
+    @if (session('status'))
+        <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 flex items-center gap-2">
+            <span class="material-symbols-outlined text-[20px] text-emerald-600">check_circle</span>
+            <span>{{ session('status') }}</span>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <div class="font-semibold mb-1">Periksa kembali data yang Anda masukkan:</div>
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- Kartu Ringkasan Statistik Akun Guru --}}
+    <section class="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]">groups</span>
+            </div>
+            <div>
+                <div class="text-xs font-medium text-on-surface-variant">Total Akun Guru</div>
+                <div class="text-2xl font-bold text-on-surface">{{ $totalTeachers }}</div>
+            </div>
+        </div>
+
+        <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]">verified</span>
+            </div>
+            <div>
+                <div class="text-xs font-medium text-on-surface-variant">Akun Guru Aktif</div>
+                <div class="text-2xl font-bold text-emerald-700">{{ $activeTeachers }}</div>
+            </div>
+        </div>
+
+        <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]">person_off</span>
+            </div>
+            <div>
+                <div class="text-xs font-medium text-on-surface-variant">Akun Dinonaktifkan</div>
+                <div class="text-2xl font-bold text-amber-700">{{ $inactiveTeachers }}</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {{-- Form Tambah Akun Guru Baru --}}
+        <section class="lg:col-span-4 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-[22px] text-primary">person_add</span>
+                <h2 class="font-headline text-base font-bold text-on-surface">Tambah Akun Guru Baru</h2>
+            </div>
+            <p class="text-xs text-on-surface-variant mb-4 leading-relaxed">
+                Buat akun baru untuk guru pengampu. Guru dapat langsung masuk menggunakan email dan password awal di bawah ini.
+            </p>
+
+            <form method="POST" action="{{ route('admin.users.store') }}" class="space-y-3.5">
+                @csrf
+
+                <div>
+                    <label for="teacher_name" class="block text-xs font-semibold text-on-surface mb-1">
+                        Nama Lengkap &amp; Gelar <span class="text-error">*</span>
+                    </label>
+                    <input type="text"
+                           id="teacher_name"
+                           name="name"
+                           value="{{ old('name') }}"
+                           required
+                           maxlength="150"
+                           placeholder="Contoh: Siti Aminah, S.Pd."
+                           class="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="teacher_email" class="block text-xs font-semibold text-on-surface mb-1">
+                        Alamat Email Login <span class="text-error">*</span>
+                    </label>
+                    <input type="email"
+                           id="teacher_email"
+                           name="email"
+                           value="{{ old('email') }}"
+                           required
+                           maxlength="150"
+                           placeholder="Contoh: siti.aminah@sekolah.sch.id"
+                           class="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="teacher_school" class="block text-xs font-semibold text-on-surface mb-1">
+                        Nama Sekolah (Opsional)
+                    </label>
+                    <input type="text"
+                           id="teacher_school"
+                           name="school_name"
+                           value="{{ old('school_name') }}"
+                           maxlength="150"
+                           placeholder="Contoh: SMP Negeri 1 Nusantara"
+                           class="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="teacher_nip" class="block text-xs font-semibold text-on-surface mb-1">
+                        NIP / NUPTK (Opsional)
+                    </label>
+                    <input type="text"
+                           id="teacher_nip"
+                           name="nip_nuptk"
+                           value="{{ old('nip_nuptk') }}"
+                           maxlength="50"
+                           placeholder="Contoh: 198605112011012004"
+                           class="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="teacher_password" class="block text-xs font-semibold text-on-surface mb-1">
+                        Password Awal (Minimal 8 Karakter) <span class="text-error">*</span>
+                    </label>
+                    <input type="password"
+                           id="teacher_password"
+                           name="password"
+                           required
+                           minlength="8"
+                           placeholder="Minimal 8 karakter"
+                           class="w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                </div>
+
+                <button type="submit"
+                        class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-2.5 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]">person_add</span>
+                    <span>Buat Akun Guru</span>
+                </button>
+            </form>
+        </section>
+
+        {{-- Daftar Akun Guru & Pencarian --}}
+        <section class="lg:col-span-8 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="font-headline text-base font-bold text-on-surface">Daftar Akun Guru Terdaftar</h2>
+                    <p class="text-xs text-on-surface-variant">Menampilkan {{ $teachers->count() }} akun guru.</p>
+                </div>
+
+                <form method="GET" action="{{ route('admin.users.index') }}" class="flex items-center gap-2">
+                    <input type="text"
+                           name="q"
+                           value="{{ $search }}"
+                           placeholder="Cari nama, email, atau sekolah..."
+                           class="w-full sm:w-64 rounded-lg border border-outline-variant bg-white px-3 py-1.5 text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                    <button type="submit"
+                            class="rounded-lg bg-surface-container-low border border-surface-container px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-container cursor-pointer">
+                        Cari
+                    </button>
+                    @if ($search !== '')
+                        <a href="{{ route('admin.users.index') }}"
+                           class="rounded-lg border border-outline-variant px-2.5 py-1.5 text-xs font-medium text-on-surface-variant hover:bg-surface-container-low">
+                            Reset
+                        </a>
+                    @endif
+                </form>
+            </div>
+
+            @if ($teachers->isEmpty())
+                <div class="rounded-xl border border-surface-container bg-surface-container-low p-6 text-center text-sm text-on-surface-variant">
+                    Belum ada akun guru yang sesuai dengan pencarian.
+                </div>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-outline-variant/50 bg-surface-container-low text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
+                                <th class="py-3 px-3">Guru &amp; Email</th>
+                                <th class="py-3 px-3">Sekolah</th>
+                                <th class="py-3 px-3">Status</th>
+                                <th class="py-3 px-3">Terdaftar</th>
+                                <th class="py-3 px-3 text-right">Aksi Manajemen</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant/30">
+                            @foreach ($teachers as $teacher)
+                                <tr class="hover:bg-surface-container-low/50 align-top">
+                                    <td class="py-3.5 px-3">
+                                        <div class="font-semibold text-on-surface">{{ $teacher->name }}</div>
+                                        <div class="text-xs text-on-surface-variant">{{ $teacher->email }}</div>
+                                        @if ($teacher->nip_nuptk)
+                                            <div class="text-[11px] text-on-surface-variant mt-0.5">NIP/NUPTK: {{ $teacher->nip_nuptk }}</div>
+                                        @endif
+                                    </td>
+                                    <td class="py-3.5 px-3 text-xs text-on-surface-variant">
+                                        {{ $teacher->school_name ?: 'Belum diatur' }}
+                                    </td>
+                                    <td class="py-3.5 px-3">
+                                        @if ($teacher->is_active)
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                                Aktif
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                                                Nonaktif
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3.5 px-3 text-xs text-on-surface-variant whitespace-nowrap">
+                                        {{ $teacher->created_at?->format('d/m/Y') ?? '-' }}
+                                    </td>
+                                    <td class="py-3.5 px-3 text-right">
+                                        <div class="flex flex-col items-end gap-2">
+                                            <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                                {{-- Toggle Status Aktif / Nonaktif --}}
+                                                <form method="POST"
+                                                      action="{{ route('admin.users.toggle-active', $teacher->id) }}"
+                                                      data-confirm="{{ $teacher->is_active ? 'Nonaktifkan akun guru '.$teacher->name.'? Guru ini tidak akan bisa login sampai diaktifkan kembali.' : 'Aktifkan kembali akun guru '.$teacher->name.'?' }}">
+                                                    @csrf
+                                                    @if ($teacher->is_active)
+                                                        <button type="submit"
+                                                                class="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer">
+                                                            <span>Nonaktifkan</span>
+                                                        </button>
+                                                    @else
+                                                        <button type="submit"
+                                                                class="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 cursor-pointer">
+                                                            <span>Aktifkan</span>
+                                                        </button>
+                                                    @endif
+                                                </form>
+                                            </div>
+
+                                            {{-- Panel Collapsible Reset Password Guru --}}
+                                            <details class="text-left w-full max-w-xs">
+                                                <summary class="text-xs font-semibold text-primary hover:underline cursor-pointer text-right list-none">
+                                                    Reset Password
+                                                </summary>
+                                                <form method="POST"
+                                                      action="{{ route('admin.users.reset-password', $teacher->id) }}"
+                                                      class="mt-2 rounded-lg border border-surface-container bg-surface-container-low p-3 space-y-2">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <div class="text-[11px] font-semibold text-on-surface">
+                                                        Password Baru untuk {{ $teacher->name }}
+                                                    </div>
+                                                    <div>
+                                                        <input type="password"
+                                                               name="password"
+                                                               required
+                                                               minlength="8"
+                                                               placeholder="Password baru (min. 8 karakter)"
+                                                               class="w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs focus:border-primary focus:outline-none">
+                                                    </div>
+                                                    <div>
+                                                        <input type="password"
+                                                               name="password_confirmation"
+                                                               required
+                                                               minlength="8"
+                                                               placeholder="Ketik ulang password baru"
+                                                               class="w-full rounded border border-outline-variant bg-white px-2.5 py-1.5 text-xs focus:border-primary focus:outline-none">
+                                                    </div>
+                                                    <button type="submit"
+                                                            class="w-full rounded bg-primary-container px-2.5 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary cursor-pointer">
+                                                        Simpan Password Baru
+                                                    </button>
+                                                </form>
+                                            </details>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </section>
+    </div>
+@endsection

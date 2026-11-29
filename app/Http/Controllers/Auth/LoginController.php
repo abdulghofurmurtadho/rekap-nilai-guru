@@ -35,6 +35,18 @@ class LoginController extends Controller
                 ->onlyInput('email');
         }
 
+        $user = Auth::user();
+
+        if ($user && ! $user->is_active) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors(['email' => 'Akun Anda sedang dinonaktifkan. Silakan hubungi Admin.'])
+                ->onlyInput('email');
+        }
+
         $request->session()->regenerate();
 
         AuditLog::create([
@@ -42,8 +54,14 @@ class LoginController extends Controller
             'action' => 'LOGIN',
             'entity_type' => 'User',
             'entity_id' => Auth::id(),
-            'summary_text' => 'Guru berhasil masuk ke sistem.',
+            'summary_text' => ($user && $user->isAdmin())
+                ? 'Administrator berhasil masuk ke sistem.'
+                : 'Guru berhasil masuk ke sistem.',
         ]);
+
+        if ($user && $user->isAdmin()) {
+            return redirect()->route('admin.users.index');
+        }
 
         return redirect()->intended(route('dashboard'));
     }
@@ -56,7 +74,7 @@ class LoginController extends Controller
                 'action' => 'LOGOUT',
                 'entity_type' => 'User',
                 'entity_id' => Auth::id(),
-                'summary_text' => 'Guru keluar dari sistem.',
+                'summary_text' => 'Pengguna keluar dari sistem.',
             ]);
         }
 

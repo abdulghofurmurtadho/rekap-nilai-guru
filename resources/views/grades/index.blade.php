@@ -11,6 +11,28 @@
 
         @if ($selectedClass && $selectedSubject)
             <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                @if (isset($schoolTemplates) && $schoolTemplates->isNotEmpty())
+                    <form method="GET" action="{{ route('school-templates.export') }}" class="inline-flex items-center gap-1.5">
+                        <input type="hidden" name="class_id" value="{{ $selectedClass->id }}">
+                        <input type="hidden" name="subject_id" value="{{ $selectedSubject->id }}">
+                        <select name="template_id"
+                                aria-label="Pilih Template Format Sekolah"
+                                class="rounded-lg border border-outline-variant bg-white px-2.5 py-1.5 text-xs font-medium text-on-surface focus:border-primary focus:outline-none">
+                            @foreach ($schoolTemplates as $tpl)
+                                <option value="{{ $tpl->id }}">{{ $tpl->name }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit"
+                                class="inline-flex items-center gap-1 rounded-lg bg-tertiary-container px-3 py-1.5 text-xs font-semibold text-white hover:bg-tertiary cursor-pointer">
+                            <span>Unduh Excel Format Sekolah</span>
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('school-templates.index') }}"
+                       class="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-white px-3 py-2 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low">
+                        <span>+ Atur Template Sekolah</span>
+                    </a>
+                @endif
                 <a href="{{ route('reports.index', ['academic_year_id' => $selectedClass->academic_year_id, 'class_id' => $selectedClass->id, 'subject_id' => $selectedSubject->id]) }}"
                    class="inline-flex items-center gap-1.5 rounded-lg border border-surface-container bg-surface-container-low px-3 py-2 text-xs font-semibold text-primary hover:bg-surface-container">
                     <span>Deskripsi Rapor &amp; Export</span>

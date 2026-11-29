@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AcademicYearController;
+use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AssessmentComponentController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GradeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SchoolTemplateController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentImportController;
 use App\Http\Controllers\SubjectController;
@@ -18,9 +20,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return Auth::check()
-        ? redirect()->route('dashboard')
-        : redirect()->route('login');
+    if (! Auth::check()) {
+        return redirect()->route('login');
+    }
+
+    $user = Auth::user();
+    if ($user && $user->isAdmin()) {
+        return redirect()->route('admin.users.index');
+    }
+
+    return redirect()->route('dashboard');
 });
 
 Route::middleware('guest')->group(function (): void {
@@ -32,7 +41,18 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+});
 
+// Rute Panel Administrator Sistem (Khusus role = 'admin')
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
+    Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
+    Route::put('/users/{user}/reset-password', [UserManagementController::class, 'resetPassword'])->name('users.reset-password');
+    Route::post('/users/{user}/toggle-active', [UserManagementController::class, 'toggleActive'])->name('users.toggle-active');
+});
+
+// Rute Aplikasi Guru (Khusus role = 'teacher', Admin otomatis diarahkan ke /admin/users)
+Route::middleware(['auth', 'teacher'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -90,6 +110,14 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/reports/export/excel', [ReportController::class, 'exportExcel'])->name('reports.export.excel');
     Route::get('/reports/export/csv', [ReportController::class, 'exportCsv'])->name('reports.export.csv');
     Route::get('/reports/print', [ReportController::class, 'printView'])->name('reports.print');
+
+    // Custom Template Format Sekolah (.xlsx)
+    Route::get('/school-templates', [SchoolTemplateController::class, 'index'])->name('school-templates.index');
+    Route::post('/school-templates', [SchoolTemplateController::class, 'store'])->name('school-templates.store');
+    Route::get('/school-templates/export', [SchoolTemplateController::class, 'export'])->name('school-templates.export');
+    Route::put('/school-templates/{schoolTemplate}', [SchoolTemplateController::class, 'update'])->name('school-templates.update');
+    Route::delete('/school-templates/{schoolTemplate}', [SchoolTemplateController::class, 'destroy'])->name('school-templates.destroy');
+    Route::get('/school-templates/{schoolTemplate}/download', [SchoolTemplateController::class, 'downloadOriginal'])->name('school-templates.download');
 
     // Backup & Restore Mandiri
     Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
