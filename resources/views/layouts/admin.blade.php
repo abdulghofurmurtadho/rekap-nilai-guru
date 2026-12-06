@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Manajemen Akun Guru') — Panel Admin RekapNilai</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet">
@@ -31,9 +32,7 @@
            class="no-print fixed left-0 top-0 h-full w-64 -translate-x-full lg:translate-x-0 bg-surface-container-lowest z-40 flex flex-col border-r border-outline-variant/40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
         <div class="h-16 px-4 flex items-center justify-between gap-2 bg-surface-container-low border-b border-surface-container">
             <a href="{{ route('admin.users.index') }}" class="flex items-center gap-2.5 min-w-0">
-                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary text-on-primary font-headline font-bold text-sm shadow-sm shrink-0">
-                    <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
-                </span>
+                <img src="{{ asset('images/logo.png') }}" alt="Logo RekapNilai Guru" class="w-9 h-9 rounded-lg object-cover shrink-0">
                 <div class="flex flex-col min-w-0">
                     <span class="font-headline text-sm font-bold text-primary tracking-tight truncate">RekapNilai Admin</span>
                     <span class="text-[10px] font-semibold text-on-surface-variant uppercase tracking-wider truncate">Panel Administrator</span>

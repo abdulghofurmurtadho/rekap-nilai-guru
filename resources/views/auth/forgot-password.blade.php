@@ -16,9 +16,7 @@
                 </div>
 
                 <div class="flex items-center gap-3 pt-1">
-                    <div class="w-12 h-12 rounded-xl bg-white text-primary flex items-center justify-center font-headline font-bold text-lg shadow-sm shrink-0">
-                        <span class="material-symbols-outlined text-[28px]">lock_reset</span>
-                    </div>
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo RekapNilai Guru" class="w-11 h-11 rounded-xl object-cover shadow-sm shrink-0">
                     <div>
                         <h1 class="font-headline text-xl font-bold tracking-tight text-white">Bantuan Kata Sandi</h1>
                         <p class="text-xs text-on-primary-container">Verifikasi Aman &amp; Kirim via WhatsApp</p>
