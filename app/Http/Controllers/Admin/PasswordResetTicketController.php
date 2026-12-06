@@ -8,7 +8,10 @@ use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PasswordResetTicketController extends Controller
@@ -55,9 +58,14 @@ class PasswordResetTicketController extends Controller
 
         $plainPassword = $validated['new_password'];
 
-        $targetUser->update([
+        $targetUser->forceFill([
             'password' => Hash::make($plainPassword),
-        ]);
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $targetUser->id)->delete();
+        }
 
         $resetTicket->update([
             'status' => 'completed',

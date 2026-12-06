@@ -17,6 +17,10 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
+        if ($request->isSecure()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
+
         // Halaman berisi data guru tidak boleh di-cache (mencegah tampil via tombol Back setelah logout)
         if ($request->user() && ! $response->headers->has('Content-Disposition')) {
             $response->headers->set('Cache-Control', 'no-store, private');

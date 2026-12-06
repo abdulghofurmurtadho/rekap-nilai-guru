@@ -433,11 +433,20 @@ class GradeExportService
             $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($descColIndex))->setWidth(44);
         }
 
-        // Keamanan: paksa semua sel berawalan '=' (formula injection) menjadi TEKS
+        // Keamanan: netralisasi semua sel berawalan karakter formula (=, +, -, @, tab, CR) menjadi TEKS aman
         foreach ($sheet->getCoordinates() as $coordinate) {
             $cell = $sheet->getCell($coordinate);
+            $val = $cell->getValue();
             if ($cell->getDataType() === DataType::TYPE_FORMULA) {
-                $cell->setValueExplicit((string) $cell->getValue(), DataType::TYPE_STRING);
+                $strVal = (string) $val;
+                $cell->setValueExplicit("'".$strVal, DataType::TYPE_STRING);
+            } elseif (
+                is_string($val)
+                && $val !== ''
+                && $val !== '-'
+                && in_array($val[0], ['=', '+', '-', '@', "\t", "\r"], true)
+            ) {
+                $cell->setValueExplicit("'".$val, DataType::TYPE_STRING);
             }
         }
 
@@ -468,7 +477,7 @@ class GradeExportService
         $yearText = $academicYear ? "{$academicYear->year_label} ({$academicYear->semester})" : '-';
         fputcsv($handle, ['REKAP NILAI SISWA']);
         fputcsv($handle, ['Sekolah', $this->csvSafe($user->school_name ?: '-')]);
-        fputcsv($handle, ['Tahun Ajaran', $yearText]);
+        fputcsv($handle, ['Tahun Ajaran', $this->csvSafe($yearText)]);
         fputcsv($handle, ['Kelas', $this->csvSafe($classroom->name)]);
         fputcsv($handle, ['Mata Pelajaran', $this->csvSafe($subject->name), 'KKM', number_format((float) $subject->kkm, 2)]);
         fputcsv($handle, []);

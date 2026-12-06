@@ -190,3 +190,11 @@ document.addEventListener('click', (event) => {
         }
     }
 });
+
+// Cetak halaman (tanpa inline onclick): tombol dengan atribut data-print-page
+document.addEventListener('click', (event) => {
+    const btn = event.target instanceof Element ? event.target.closest('[data-print-page]') : null;
+    if (btn instanceof HTMLElement) {
+        window.print();
+    }
+});

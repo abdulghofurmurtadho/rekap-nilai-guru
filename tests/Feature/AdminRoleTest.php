@@ -25,16 +25,26 @@ class AdminRoleTest extends TestCase
 
         $this->assertDatabaseMissing('users', ['email' => 'admin@rekapnilai.id']);
 
-        $admins = User::where('email', 'abdulghofurmurtadho@gmail.com')->get();
+        $expectedEmail = strtolower((string) env('ADMIN_EMAIL', 'admin.test@example.com'));
+        $expectedPassword = (string) env('ADMIN_PASSWORD', 'TestAdminPass123!');
+        $expectedName = (string) env('ADMIN_NAME', 'Admin Pengujian');
+
+        $admins = User::where('email', $expectedEmail)->get();
         $this->assertCount(1, $admins);
 
         $admin = $admins->first();
-        $this->assertSame('Abdul Ghofur Al-Murtadho', $admin->name);
+        $this->assertSame($expectedName, $admin->name);
         $this->assertSame('admin', $admin->role);
         $this->assertTrue($admin->is_active);
         $this->assertTrue($admin->isAdmin());
         $this->assertFalse($admin->isTeacher());
-        $this->assertTrue(Hash::check('(AbdulGhofur)955', $admin->password));
+        $this->assertTrue(Hash::check($expectedPassword, $admin->password));
+
+        // Verify re-seeding does NOT overwrite a manually changed Admin password
+        $admin->forceFill(['password' => Hash::make('CustomChangedPass99!')])->save();
+        $this->seed(AdminSeeder::class);
+        $admin->refresh();
+        $this->assertTrue(Hash::check('CustomChangedPass99!', $admin->password));
     }
 
     public function test_admin_login_redirects_to_admin_users_panel(): void
@@ -42,8 +52,8 @@ class AdminRoleTest extends TestCase
         $this->seed(AdminSeeder::class);
 
         $response = $this->post('/login', [
-            'email' => 'abdulghofurmurtadho@gmail.com',
-            'password' => '(AbdulGhofur)955',
+            'email' => (string) env('ADMIN_EMAIL', 'admin.test@example.com'),
+            'password' => (string) env('ADMIN_PASSWORD', 'TestAdminPass123!'),
         ]);
 
         $response->assertRedirect(route('admin.users.index'));

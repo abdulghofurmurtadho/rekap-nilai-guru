@@ -22,7 +22,8 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        $teacher = User::create([
+        $teacher = new User();
+        $teacher->forceFill([
             'name' => 'Budi Santoso, S.Pd.',
             'email' => 'guru@sekolah.sch.id',
             'email_verified_at' => now(),
@@ -34,6 +35,7 @@ class DatabaseSeeder extends Seeder
             'principal_name' => 'Drs. Hendra Wijaya, M.Pd.',
             'principal_nip' => '197208171998021002',
         ]);
+        $teacher->save();
 
         $academicYear = AcademicYear::create([
             'user_id' => $teacher->id,

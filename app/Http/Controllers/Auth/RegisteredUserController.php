@@ -41,7 +41,8 @@ class RegisteredUserController extends Controller
             'password.confirmed' => 'Pengulangan kata sandi tidak cocok.',
         ]);
 
-        $user = User::create([
+        $user = new User();
+        $user->forceFill([
             'name' => trim($validated['name']),
             'email' => strtolower(trim($validated['email'])),
             'password' => Hash::make($validated['password']),
@@ -50,6 +51,7 @@ class RegisteredUserController extends Controller
             'is_vip_lifetime' => false,
             'vip_expires_at' => null,
         ]);
+        $user->save();
 
         AuditLogger::log(
             $user->id,

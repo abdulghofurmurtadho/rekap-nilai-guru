@@ -83,10 +83,14 @@ Route::middleware(['auth', 'teacher'])->group(function (): void {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->middleware('throttle:5,1')
+        ->name('profile.password.update');
 
     // Penukaran Kode Voucher VIP oleh Guru
-    Route::post('/subscription/redeem', [VoucherRedemptionController::class, 'redeem'])->name('subscription.redeem');
+    Route::post('/subscription/redeem', [VoucherRedemptionController::class, 'redeem'])
+        ->middleware('throttle:5,1')
+        ->name('subscription.redeem');
 
     // Data Master: Tahun Ajaran & Semester
     Route::get('/academic-years', [AcademicYearController::class, 'index'])->name('academic-years.index');

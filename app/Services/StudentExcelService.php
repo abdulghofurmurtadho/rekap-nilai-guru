@@ -117,8 +117,13 @@ class StudentExcelService
                 $reader->setReadDataOnly(true);
                 $reader->setPreserveNullString(true);
                 $spreadsheet = $reader->load($file->getRealPath());
+            } elseif ($extension === 'xlsx') {
+                SchoolTemplateService::assertSafeZipArchive($file->getRealPath());
+                $reader = IOFactory::createReader('Xlsx');
+                $reader->setReadDataOnly(true);
+                $spreadsheet = $reader->load($file->getRealPath());
             } else {
-                $reader = IOFactory::createReaderForFile($file->getRealPath());
+                $reader = IOFactory::createReader('Xls');
                 $reader->setReadDataOnly(true);
                 $spreadsheet = $reader->load($file->getRealPath());
             }

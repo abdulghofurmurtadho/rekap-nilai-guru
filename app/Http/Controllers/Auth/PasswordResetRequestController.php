@@ -55,11 +55,12 @@ class PasswordResetRequestController extends Controller
                 ->withInput();
         }
 
-        // Never process reset tickets for Administrator accounts
+        $successMessage = 'Permintaan reset kata sandi Anda telah berhasil dikirim. Admin akan segera memverifikasi data Anda dan mengirimkan kata sandi baru melalui WhatsApp.';
+
+        // Never process reset tickets for Administrator accounts, and return identical response to prevent Admin email enumeration
         if (User::where('email', $email)->where('role', 'admin')->exists()) {
-            return back()
-                ->withErrors(['email' => 'Permintaan reset kata sandi publik hanya tersedia untuk akun Guru.'])
-                ->withInput();
+            return redirect()->route('password.request')
+                ->with('status', $successMessage);
         }
 
         $teacher = User::where('email', $email)
@@ -106,6 +107,6 @@ class PasswordResetRequestController extends Controller
         ]);
 
         return redirect()->route('password.request')
-            ->with('status', 'Permintaan reset kata sandi Anda telah berhasil dikirim. Admin akan segera memverifikasi data Anda dan mengirimkan kata sandi baru melalui WhatsApp.');
+            ->with('status', $successMessage);
     }
 }

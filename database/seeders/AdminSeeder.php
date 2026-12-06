@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\VoucherCode;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class AdminSeeder extends Seeder
 {
@@ -16,16 +17,31 @@ class AdminSeeder extends Seeder
     {
         User::where('email', 'admin@rekapnilai.id')->delete();
 
-        $admin = User::updateOrCreate(
-            ['email' => 'abdulghofurmurtadho@gmail.com'],
-            [
-                'name' => 'Abdul Ghofur Al-Murtadho',
+        $adminEmail = trim((string) env('ADMIN_EMAIL', ''));
+        $adminPassword = (string) env('ADMIN_PASSWORD', '');
+        $adminName = trim((string) env('ADMIN_NAME', 'Administrator Sistem'));
+
+        if ($adminEmail === '' || $adminPassword === '') {
+            throw new RuntimeException(
+                'ADMIN_EMAIL dan ADMIN_PASSWORD wajib diatur di file .env sebelum menjalankan AdminSeeder.'
+            );
+        }
+
+        $normalizedEmail = strtolower($adminEmail);
+
+        $admin = User::where('email', $normalizedEmail)->first();
+        if (! $admin) {
+            $admin = new User();
+            $admin->forceFill([
+                'name' => $adminName !== '' ? $adminName : 'Administrator Sistem',
+                'email' => $normalizedEmail,
                 'email_verified_at' => now(),
-                'password' => Hash::make('(AbdulGhofur)955'),
+                'password' => Hash::make($adminPassword),
                 'role' => 'admin',
                 'is_active' => true,
-            ]
-        );
+            ]);
+            $admin->save();
+        }
 
         VoucherCode::firstOrCreate(
             ['code' => 'VIP-IBU-SPESIAL'],

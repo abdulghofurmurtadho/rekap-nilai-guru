@@ -26,7 +26,10 @@ class ExcelTemplateAnalyzerService
     public function analyze(UploadedFile $file, ?string $sheetName = null): array
     {
         $realPath = $file->getRealPath();
-        $spreadsheet = IOFactory::load($realPath);
+        SchoolTemplateService::assertSafeZipArchive($realPath);
+
+        $reader = IOFactory::createReader('Xlsx');
+        $spreadsheet = $reader->load($realPath);
 
         if ($sheetName !== null && $sheetName !== '' && $spreadsheet->sheetNameExists($sheetName)) {
             $sheet = $spreadsheet->getSheetByName($sheetName);

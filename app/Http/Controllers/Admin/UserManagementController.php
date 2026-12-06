@@ -9,7 +9,10 @@ use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -83,7 +86,8 @@ class UserManagementController extends Controller
             default => null,
         };
 
-        $teacher = User::create([
+        $teacher = new User();
+        $teacher->forceFill([
             'name' => trim($validated['name']),
             'email' => strtolower(trim($validated['email'])),
             'password' => Hash::make($validated['password']),
@@ -98,6 +102,7 @@ class UserManagementController extends Controller
                 ? trim($validated['nip_nuptk'])
                 : null,
         ]);
+        $teacher->save();
 
         AuditLogger::log(
             (int) Auth::id(),
@@ -119,9 +124,14 @@ class UserManagementController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $targetUser->update([
+        $targetUser->forceFill([
             'password' => Hash::make($validated['password']),
-        ]);
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $targetUser->id)->delete();
+        }
 
         AuditLogger::log(
             (int) Auth::id(),
@@ -146,9 +156,16 @@ class UserManagementController extends Controller
 
         $newStatus = ! (bool) $targetUser->is_active;
 
-        $targetUser->update([
-            'is_active' => $newStatus,
-        ]);
+        $updateData = ['is_active' => $newStatus];
+        if (! $newStatus) {
+            $updateData['remember_token'] = Str::random(60);
+        }
+
+        $targetUser->forceFill($updateData)->save();
+
+        if (! $newStatus && Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $targetUser->id)->delete();
+        }
 
         $statusLabel = $newStatus ? 'diaktifkan kembali' : 'dinonaktifkan';
 
@@ -175,10 +192,10 @@ class UserManagementController extends Controller
         $action = $validated['vip_action'];
 
         if ($action === 'lifetime') {
-            $targetUser->update([
+            $targetUser->forceFill([
                 'is_vip_lifetime' => true,
                 'vip_expires_at' => null,
-            ]);
+            ])->save();
             $msg = 'Status VIP Selamanya berhasil diaktifkan untuk "'.$targetUser->name.'".';
         } elseif ($action === 'add_30_days' || $action === 'add_180_days') {
             $days = $action === 'add_180_days' ? 180 : 30;
@@ -186,16 +203,16 @@ class UserManagementController extends Controller
                 ? $targetUser->vip_expires_at->copy()
                 : now();
 
-            $targetUser->update([
+            $targetUser->forceFill([
                 'is_vip_lifetime' => false,
                 'vip_expires_at' => $baseDate->addDays($days),
-            ]);
+            ])->save();
             $msg = 'Status VIP akun "'.$targetUser->name.'" berhasil ditambah '.$days.' hari (s.d. '.$targetUser->fresh()->vip_expires_at->format('d M Y').').';
         } else {
-            $targetUser->update([
+            $targetUser->forceFill([
                 'is_vip_lifetime' => false,
                 'vip_expires_at' => null,
-            ]);
+            ])->save();
             $msg = 'Status VIP akun "'.$targetUser->name.'" telah dicabut (kembali ke Akun Gratis).';
         }
 

@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cetak Rekap Nilai — {{ $classroom->name }} {{ $subject->name }}</title>
+    @vite(['resources/js/app.js'])
     <style>
         @page {
             size: {{ $paper === 'F4' ? '215mm 330mm' : 'A4' }} portrait;
@@ -212,7 +213,7 @@
                class="btn {{ $paper === 'A4' ? 'btn-primary' : '' }}">Kertas A4</a>
             <a href="{{ route('reports.print', ['class_id' => $classroom->id, 'subject_id' => $subject->id, 'paper' => 'F4']) }}"
                class="btn {{ $paper === 'F4' ? 'btn-primary' : '' }}">Kertas F4</a>
-            <button type="button" onclick="window.print()" class="btn btn-primary">Cetak / Simpan PDF</button>
+            <button type="button" data-print-page class="btn btn-primary">Cetak / Simpan PDF</button>
             <a href="{{ route('reports.index', ['class_id' => $classroom->id, 'subject_id' => $subject->id]) }}" class="btn">Kembali</a>
         </div>
     </div>

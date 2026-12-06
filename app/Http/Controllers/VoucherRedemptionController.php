@@ -52,9 +52,9 @@ class VoucherRedemptionController extends Controller
             $user = User::query()->lockForUpdate()->findOrFail($userId);
 
             if ($voucher->is_lifetime) {
-                $user->update([
+                $user->forceFill([
                     'is_vip_lifetime' => true,
-                ]);
+                ])->save();
                 $benefitText = 'VIP Selamanya';
             } else {
                 $days = max(1, (int) ($voucher->duration_days ?? 30));
@@ -63,9 +63,9 @@ class VoucherRedemptionController extends Controller
                     : now();
                 $newExpiry = $baseDate->addDays($days);
 
-                $user->update([
+                $user->forceFill([
                     'vip_expires_at' => $newExpiry,
-                ]);
+                ])->save();
                 $benefitText = 'VIP selama '.$days.' hari (aktif s.d. '.$newExpiry->format('d M Y').')';
             }
 

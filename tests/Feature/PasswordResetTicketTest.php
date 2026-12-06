@@ -118,14 +118,15 @@ class PasswordResetTicketTest extends TestCase
 
         $this->assertSame(1, PasswordResetRequest::where('email', 'duplikat@sekolah.sch.id')->count());
 
-        // Admin email cannot submit a public reset ticket
+        // Admin email returns identical generic success response (anti-enumeration) without creating a ticket
         $this->from('/forgot-password')->post('/forgot-password', [
             'email' => 'admin.utama@sekolah.sch.id',
             'full_name' => 'Admin Utama',
             'verification_answer' => 'Sekolah',
             'whatsapp_number' => '081234567890',
-        ])->assertRedirect('/forgot-password')
-            ->assertSessionHasErrors('email');
+        ])->assertRedirect(route('password.request'))
+            ->assertSessionHas('status')
+            ->assertSessionHasNoErrors();
 
         $this->assertDatabaseMissing('password_reset_requests', [
             'email' => 'admin.utama@sekolah.sch.id',

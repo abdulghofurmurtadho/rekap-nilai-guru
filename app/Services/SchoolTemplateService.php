@@ -117,6 +117,66 @@ class SchoolTemplateService
         ];
     }
 
+    public const MAX_ZIP_ENTRIES = 500;
+
+    public const MAX_ZIP_UNCOMPRESSED_BYTES = 31457280; // 30 MB
+
+    /**
+     * Pre-flight Zip Bomb / Decompression Bomb protection for .xlsx archives.
+     */
+    public static function assertSafeZipArchive(
+        string $realPath,
+        int $maxUncompressedBytes = self::MAX_ZIP_UNCOMPRESSED_BYTES,
+        int $maxEntries = self::MAX_ZIP_ENTRIES
+    ): void {
+        if (! class_exists(\ZipArchive::class)) {
+            return;
+        }
+
+        $zip = new \ZipArchive();
+        if ($zip->open($realPath) !== true) {
+            throw ValidationException::withMessages([
+                'template_file' => 'File yang diunggah bukan arsip Excel (.xlsx) yang valid atau file rusak.',
+            ]);
+        }
+
+        if ($zip->numFiles > $maxEntries) {
+            $zip->close();
+
+            throw ValidationException::withMessages([
+                'template_file' => 'Struktur file Excel (.xlsx) terlalu kompleks atau melebihi batas aman server.',
+            ]);
+        }
+
+        $totalUncompressedSize = 0;
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $stat = $zip->statIndex($i);
+            if ($stat === false) {
+                continue;
+            }
+
+            $entrySize = (int) ($stat['size'] ?? 0);
+            if ($entrySize < 0) {
+                $zip->close();
+
+                throw ValidationException::withMessages([
+                    'template_file' => 'File Excel (.xlsx) tidak valid.',
+                ]);
+            }
+
+            $totalUncompressedSize += $entrySize;
+            if ($totalUncompressedSize > $maxUncompressedBytes) {
+                $zip->close();
+
+                throw ValidationException::withMessages([
+                    'template_file' => 'Ukuran isi file Excel melebihi batas aman pemrosesan server (maks. 30 MB saat diekstrak).',
+                ]);
+            }
+        }
+
+        $zip->close();
+    }
+
     /**
      * Verify that the uploaded file is a genuine, loadable .xlsx workbook and optionally check sheet_name.
      */
@@ -128,6 +188,8 @@ class SchoolTemplateService
                 'template_file' => 'File template Excel tidak dapat dibaca.',
             ]);
         }
+
+        self::assertSafeZipArchive($realPath);
 
         try {
             $reader = IOFactory::createReader('Xlsx');
