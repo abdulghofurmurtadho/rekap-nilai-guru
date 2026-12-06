@@ -12,6 +12,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(function (Request $request): string {
+            $user = $request->user();
+            if ($user && method_exists($user, 'isAdmin') && $user->isAdmin()) {
+                return route('admin.users.index');
+            }
+
+            return route('dashboard');
+        });
         $middleware->web(append: [
             \App\Http\Middleware\SecurityHeaders::class,
         ]);

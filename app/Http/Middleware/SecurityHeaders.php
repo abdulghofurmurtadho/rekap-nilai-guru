@@ -21,9 +21,14 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        // Halaman berisi data guru tidak boleh di-cache (mencegah tampil via tombol Back setelah logout)
-        if ($request->user() && ! $response->headers->has('Content-Disposition')) {
-            $response->headers->set('Cache-Control', 'no-store, private');
+        // Halaman terautentikasi & halaman form autentikasi tidak boleh disimpan di cache / bfcache browser
+        if (
+            ! $response->headers->has('Content-Disposition')
+            && ($request->user() || $request->routeIs('login', 'register', 'password.request'))
+        ) {
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+            $response->headers->set('Pragma', 'no-cache');
+            $response->headers->set('Expires', '0');
         }
 
         return $response;

@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-surface text-on-surface antialiased">
+<body data-auth="true" class="min-h-screen bg-surface text-on-surface antialiased">
     @php
         $currentUser = Auth::user();
         $initials = collect(explode(' ', trim($currentUser->name ?? 'G')))

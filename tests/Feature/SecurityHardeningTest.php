@@ -239,4 +239,42 @@ class SecurityHardeningTest extends TestCase
         $httpsResponse->assertOk();
         $httpsResponse->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
+
+    public function test_authenticated_users_are_redirected_from_guest_pages_and_protected_pages_enforce_anti_bfcache(): void
+    {
+        $teacher = User::factory()->create(['role' => 'teacher', 'is_active' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        // 1. Authenticated teacher visiting guest routes is redirected to /dashboard
+        foreach (['/login', '/register', '/forgot-password', '/'] as $guestUri) {
+            $this->actingAs($teacher)
+                ->get($guestUri)
+                ->assertRedirect(route('dashboard'));
+        }
+
+        // 2. Authenticated admin visiting guest routes is redirected directly to /admin/users
+        foreach (['/login', '/register', '/forgot-password', '/'] as $guestUri) {
+            $this->actingAs($admin)
+                ->get($guestUri)
+                ->assertRedirect(route('admin.users.index'));
+        }
+
+        // 3. Authenticated pages include data-auth="true" and strict anti-cache headers
+        $dashboardResponse = $this->actingAs($teacher)->get(route('dashboard'));
+        $dashboardResponse->assertOk();
+        $dashboardResponse->assertSee('data-auth="true"', false);
+        $dashboardResponse->assertHeader('Pragma', 'no-cache');
+
+        $cacheControl = (string) $dashboardResponse->headers->get('Cache-Control');
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringContainsString('no-cache', $cacheControl);
+        $this->assertStringContainsString('must-revalidate', $cacheControl);
+        $this->assertStringContainsString('max-age=0', $cacheControl);
+
+        $adminResponse = $this->actingAs($admin)->get(route('admin.users.index'));
+        $adminResponse->assertOk();
+        $adminResponse->assertSee('data-auth="true"', false);
+        $adminResponse->assertHeader('Pragma', 'no-cache');
+        $this->assertStringContainsString('no-store', (string) $adminResponse->headers->get('Cache-Control'));
+    }
 }

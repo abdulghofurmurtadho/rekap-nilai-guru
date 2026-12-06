@@ -198,3 +198,23 @@ document.addEventListener('click', (event) => {
         window.print();
     }
 });
+
+// Proteksi Anti-bfcache Pasca-Logout: paksa validasi ulang ke server bila halaman terautentikasi dimuat dari Back-Forward Cache
+window.addEventListener('pageshow', (event) => {
+    if (!document.body || document.body.dataset.auth !== 'true') {
+        return;
+    }
+
+    let restoredFromBfcache = Boolean(event.persisted);
+    if (!restoredFromBfcache && window.performance && typeof window.performance.getEntriesByType === 'function') {
+        const navEntries = window.performance.getEntriesByType('navigation');
+        if (navEntries && navEntries.length > 0 && navEntries[0].type === 'back_forward') {
+            restoredFromBfcache = true;
+        }
+    }
+
+    if (restoredFromBfcache) {
+        document.body.style.visibility = 'hidden';
+        window.location.reload();
+    }
+});

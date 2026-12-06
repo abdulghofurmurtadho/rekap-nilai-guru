@@ -199,7 +199,7 @@
         }
     </style>
 </head>
-<body>
+<body data-auth="true">
     @php
         $decimals = $subject->rounding_mode === 'nearest_int' ? 0 : ($subject->rounding_mode === 'decimal_1' ? 1 : 2);
     @endphp
