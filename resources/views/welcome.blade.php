@@ -5,7 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title>{{ config('app.name', 'Laravel') }}</title>
-        <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+        <link rel="icon" type="image/png" href="{{ asset('images/logo.png?v=2') }}">
+        <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo.png?v=2') }}">
 
         @fonts
 
@@ -23,7 +24,7 @@
             @if (Route::has('login'))
                 <nav class="flex items-center justify-between gap-4">
                     <a href="{{ url('/') }}" class="inline-flex items-center gap-2.5 min-w-0">
-                        <img src="{{ asset('images/logo.png') }}" alt="Logo RekapNilai Guru" class="w-9 h-9 rounded-lg object-cover shrink-0 shadow-sm">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo RekapNilai Guru" class="w-9 h-9 rounded-lg object-cover ring-2 ring-white/25 shadow-md shrink-0">
                         <span class="font-semibold text-sm tracking-tight">RekapNilai Guru</span>
                     </a>
                     <span class="flex items-center gap-4">

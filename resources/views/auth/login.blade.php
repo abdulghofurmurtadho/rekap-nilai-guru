@@ -16,7 +16,7 @@
                 </div>
 
                 <div class="flex items-center gap-3 pt-1">
-                    <img src="{{ asset('images/logo.png') }}" alt="Logo RekapNilai Guru" class="w-11 h-11 rounded-xl object-cover shadow-sm shrink-0">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo RekapNilai Guru" class="w-11 h-11 rounded-xl object-cover ring-2 ring-white/25 shadow-md shrink-0">
                     <div>
                         <h1 class="font-headline text-xl font-bold tracking-tight text-white">RekapNilai Guru</h1>
                         <p class="text-xs text-on-primary-container">Kemudahan Penilaian Asesmen &amp; Rapor</p>
