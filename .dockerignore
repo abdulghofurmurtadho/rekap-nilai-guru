@@ -1,0 +1,41 @@
+# Git & VCS
+.git
+.gitignore
+.gitattributes
+.github
+
+# Dependencies & Build Artifacts (rebuilt cleanly inside Docker)
+/node_modules
+/vendor
+/public/build
+/public/hot
+/public/storage
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+/storage/*.key
+
+# Local Databases
+/database/*.sqlite
+/database/*.sqlite-*
+
+# Runtime Storage & Caches
+/storage/app/private/*
+/storage/app/public/*
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*
+/bootstrap/cache/*.php
+
+# Tests & Editor Configs
+/tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+.editorconfig
+.idea
+.vscode
+*.log

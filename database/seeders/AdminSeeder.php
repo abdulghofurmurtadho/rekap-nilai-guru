@@ -17,9 +17,9 @@ class AdminSeeder extends Seeder
     {
         User::where('email', 'admin@rekapnilai.id')->delete();
 
-        $adminEmail = trim((string) env('ADMIN_EMAIL', ''));
-        $adminPassword = (string) env('ADMIN_PASSWORD', '');
-        $adminName = trim((string) env('ADMIN_NAME', 'Administrator Sistem'));
+        $adminEmail = trim((string) (env('ADMIN_EMAIL') ?? config('app.admin.email', '')));
+        $adminPassword = (string) (env('ADMIN_PASSWORD') ?? config('app.admin.password', ''));
+        $adminName = trim((string) (env('ADMIN_NAME') ?? config('app.admin.name', 'Administrator Sistem')));
 
         if ($adminEmail === '' || $adminPassword === '') {
             throw new RuntimeException(
