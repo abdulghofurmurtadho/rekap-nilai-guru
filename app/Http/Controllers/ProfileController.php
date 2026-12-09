@@ -6,8 +6,12 @@ use App\Models\AuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -63,18 +67,34 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
         ], [
             'current_password.required' => 'Kata sandi saat ini wajib diisi.',
             'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
             'password.required' => 'Kata sandi baru wajib diisi.',
             'password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'password.letters' => 'Kata sandi baru wajib mengandung huruf.',
+            'password.numbers' => 'Kata sandi baru wajib mengandung kombinasi huruf dan angka.',
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
-        $user->update([
+        $user->forceFill([
             'password' => Hash::make($validated['password']),
-        ]);
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+            $request->session()->regenerateToken();
+        }
+
+        if (Schema::hasTable('sessions')) {
+            $currentSessionId = $request->hasSession() ? $request->session()->getId() : '';
+            DB::table('sessions')
+                ->where('user_id', $user->id)
+                ->when($currentSessionId !== '', fn ($q) => $q->where('id', '!=', $currentSessionId))
+                ->delete();
+        }
 
         AuditLog::create([
             'user_id' => $user->id,

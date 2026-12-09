@@ -3,23 +3,32 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Models\VoucherCode;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
 class AdminSeeder extends Seeder
 {
+    private const WEAK_PASSWORDS = [
+        'password',
+        'password123',
+        'admin',
+        'admin123',
+        'admin1234',
+        'admin12345',
+        '12345678',
+        '123456789',
+        'qwerty123',
+    ];
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
-        User::where('email', 'admin@rekapnilai.id')->delete();
-
-        $adminEmail = trim((string) (env('ADMIN_EMAIL') ?? config('app.admin.email', '')));
-        $adminPassword = (string) (env('ADMIN_PASSWORD') ?? config('app.admin.password', ''));
-        $adminName = trim((string) (env('ADMIN_NAME') ?? config('app.admin.name', 'Administrator Sistem')));
+        $adminEmail = trim((string) (config('app.admin.email') ?? env('ADMIN_EMAIL', '')));
+        $adminPassword = (string) (config('app.admin.password') ?? env('ADMIN_PASSWORD', ''));
+        $adminName = trim((string) (config('app.admin.name') ?? env('ADMIN_NAME', 'Administrator Sistem')));
 
         if ($adminEmail === '' || $adminPassword === '') {
             throw new RuntimeException(
@@ -27,7 +36,17 @@ class AdminSeeder extends Seeder
             );
         }
 
+        if (mb_strlen($adminPassword) < 8 || in_array(strtolower($adminPassword), self::WEAK_PASSWORDS, true)) {
+            throw new RuntimeException(
+                'ADMIN_PASSWORD terlalu lemah. Gunakan minimal 8 karakter yang kuat dan bukan kata sandi default umum.'
+            );
+        }
+
         $normalizedEmail = strtolower($adminEmail);
+
+        if ($normalizedEmail !== 'admin@rekapnilai.id') {
+            User::where('email', 'admin@rekapnilai.id')->delete();
+        }
 
         $admin = User::where('email', $normalizedEmail)->first();
         if (! $admin) {
@@ -42,31 +61,5 @@ class AdminSeeder extends Seeder
             ]);
             $admin->save();
         }
-
-        VoucherCode::firstOrCreate(
-            ['code' => 'VIP-IBU-SPESIAL'],
-            [
-                'label' => 'Akses VIP Selamanya Khusus',
-                'duration_days' => null,
-                'is_lifetime' => true,
-                'max_uses' => 10,
-                'used_count' => 0,
-                'expires_at' => null,
-                'created_by' => $admin->id,
-            ]
-        );
-
-        VoucherCode::firstOrCreate(
-            ['code' => 'GURU-PRO-30D'],
-            [
-                'label' => 'Paket Pro 30 Hari',
-                'duration_days' => 30,
-                'is_lifetime' => false,
-                'max_uses' => 50,
-                'used_count' => 0,
-                'expires_at' => null,
-                'created_by' => $admin->id,
-            ]
-        );
     }
 }

@@ -31,6 +31,10 @@ class EnsureUserIsTeacher
             return redirect()->route('admin.users.index');
         }
 
+        if (! $user->isTeacher()) {
+            abort(403, 'Akses ditolak. Halaman ini khusus untuk akun Guru.');
+        }
+
         return $next($request);
     }
 }

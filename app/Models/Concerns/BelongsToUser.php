@@ -27,6 +27,10 @@ trait BelongsToUser
     {
         $ownerId = $userId ?? Auth::id();
 
-        return $query->where($this->getTable().'.user_id', $ownerId);
+        if ($ownerId === null) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where($this->getTable().'.user_id', (int) $ownerId);
     }
 }

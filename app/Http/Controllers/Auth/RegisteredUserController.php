@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -30,7 +31,7 @@ class RegisteredUserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
         ], [
             'name.required' => 'Nama lengkap & gelar wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
@@ -38,6 +39,8 @@ class RegisteredUserController extends Controller
             'email.unique' => 'Alamat email ini sudah terdaftar. Silakan masuk menggunakan akun Anda.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.letters' => 'Kata sandi wajib mengandung huruf.',
+            'password.numbers' => 'Kata sandi wajib mengandung kombinasi huruf dan angka.',
             'password.confirmed' => 'Pengulangan kata sandi tidak cocok.',
         ]);
 

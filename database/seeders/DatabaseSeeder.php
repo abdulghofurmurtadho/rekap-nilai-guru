@@ -11,6 +11,7 @@ use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -18,8 +19,17 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(AdminSeeder::class);
 
+        if (app()->environment('production')) {
+            return;
+        }
+
         if (User::where('email', 'guru@sekolah.sch.id')->exists()) {
             return;
+        }
+
+        $demoPassword = trim((string) (config('app.demo.password') ?? env('DEMO_TEACHER_PASSWORD', '')));
+        if ($demoPassword === '') {
+            $demoPassword = Str::random(24);
         }
 
         $teacher = new User();
@@ -27,9 +37,11 @@ class DatabaseSeeder extends Seeder
             'name' => 'Budi Santoso, S.Pd.',
             'email' => 'guru@sekolah.sch.id',
             'email_verified_at' => now(),
-            'password' => Hash::make('password123'),
+            'password' => Hash::make($demoPassword),
             'role' => 'teacher',
             'is_active' => true,
+            'is_vip_lifetime' => false,
+            'vip_expires_at' => null,
             'nip_nuptk' => '198504122010011005',
             'school_name' => 'SMP Negeri 1 Nusantara',
             'principal_name' => 'Drs. Hendra Wijaya, M.Pd.',

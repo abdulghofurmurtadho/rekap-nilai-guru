@@ -264,11 +264,11 @@ class GradeController extends Controller
             foreach ($normalizedEntries as $entry) {
                 StudentScore::updateOrCreate(
                     [
+                        'user_id' => $userId,
                         'student_id' => $entry['student_id'],
                         'component_id' => $entry['component_id'],
                     ],
                     [
-                        'user_id' => $userId,
                         'score' => $entry['score'],
                         'updated_by' => $userId,
                     ]

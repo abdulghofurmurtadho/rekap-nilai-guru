@@ -129,4 +129,9 @@ return [
         'password' => env('ADMIN_PASSWORD'),
     ],
 
+    'demo' => [
+        'seed_enabled' => (bool) env('APP_SEED_DEMO', false),
+        'password' => env('DEMO_TEACHER_PASSWORD'),
+    ],
+
 ];

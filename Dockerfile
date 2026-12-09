@@ -84,13 +84,14 @@ COPY --from=vendor_build /var/www/html/vendor ./vendor
 RUN npm run build
 
 # ==============================================================================
-# Stage 4: Final Production Image
+# Stage 4: Final Production Image (Hugging Face Spaces Port 7860 & Koyeb Ready)
 # ==============================================================================
 FROM php_base AS runtime
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
-    LOG_CHANNEL=stderr
+    LOG_CHANNEL=stderr \
+    PORT=7860
 
 WORKDIR /var/www/html
 
@@ -98,7 +99,8 @@ COPY . .
 COPY --from=vendor_build /var/www/html/vendor ./vendor
 COPY --from=frontend_build /var/www/html/public/build ./public/build
 
-RUN mkdir -p \
+RUN (id -u 1000 >/dev/null 2>&1 || useradd -u 1000 -m -s /bin/sh appuser) \
+    && mkdir -p \
         storage/app/private \
         storage/app/public \
         storage/framework/cache/data \
@@ -106,10 +108,13 @@ RUN mkdir -p \
         storage/framework/views \
         storage/logs \
         bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache \
     && chmod +x /var/www/html/docker-entrypoint.sh \
-    && php artisan package:discover --ansi
+    && php artisan package:discover --ansi \
+    && chown -R 1000:1000 /var/www/html \
+    && chmod -R 775 storage bootstrap/cache
 
-EXPOSE 8000
+USER 1000
+
+EXPOSE 7860
 
 ENTRYPOINT ["/var/www/html/docker-entrypoint.sh"]

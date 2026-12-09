@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AcademicYear;
 use App\Models\AssessmentComponent;
 use App\Models\Classroom;
 use App\Models\GradeSummary;
@@ -36,7 +37,13 @@ class GradeExportService
         Subject $subject,
         string $topicSummary = ''
     ): array {
-        $classroom->loadMissing('academicYear');
+        if ((int) $classroom->user_id !== (int) $user->id || (int) $subject->user_id !== (int) $user->id) {
+            abort(404);
+        }
+
+        $academicYear = AcademicYear::withTrashed()
+            ->where('user_id', $user->id)
+            ->find($classroom->academic_year_id);
 
         $components = AssessmentComponent::ownedBy($user->id)
             ->where('class_id', $classroom->id)
@@ -121,7 +128,7 @@ class GradeExportService
         return [
             'user' => $user,
             'classroom' => $classroom,
-            'academicYear' => $classroom->academicYear,
+            'academicYear' => $academicYear,
             'subject' => $subject,
             'components' => $components,
             'students' => $students,

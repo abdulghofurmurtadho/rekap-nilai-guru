@@ -28,4 +28,4 @@ if [ "${APP_SEED_DEMO}" = "true" ]; then
     php artisan db:seed --class=DemoTutorialSeeder --force
 fi
 
-exec php artisan serve --host=0.0.0.0 --port="${PORT:-8000}"
+exec php artisan serve --host=0.0.0.0 --port="${PORT:-7860}"

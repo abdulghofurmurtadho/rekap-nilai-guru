@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\VoucherCode;
 use App\Services\AuditLogger;
@@ -50,6 +51,19 @@ class VoucherRedemptionController extends Controller
 
             /** @var User $user */
             $user = User::query()->lockForUpdate()->findOrFail($userId);
+
+            $alreadyClaimedByUser = AuditLog::query()
+                ->where('user_id', $user->id)
+                ->where('action', 'REDEEM_VOUCHER')
+                ->where('entity_type', 'VoucherCode')
+                ->where('entity_id', $voucher->id)
+                ->exists();
+
+            if ($alreadyClaimedByUser) {
+                throw ValidationException::withMessages([
+                    'code' => 'Kode voucher ini sudah pernah digunakan pada akun Anda.',
+                ]);
+            }
 
             if ($voucher->is_lifetime) {
                 $user->forceFill([

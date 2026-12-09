@@ -27,7 +27,20 @@ class SchoolTemplateExportService
         Subject $subject,
         string $topicSummary = ''
     ): string {
-        if (! Storage::disk('local')->exists($template->file_path)) {
+        $userId = (int) $user->id;
+        if (
+            (int) $template->user_id !== $userId
+            || (int) $classroom->user_id !== $userId
+            || (int) $subject->user_id !== $userId
+        ) {
+            abort(404);
+        }
+
+        if (
+            ! str_starts_with((string) $template->file_path, "school_templates/{$userId}/")
+            || str_contains((string) $template->file_path, '..')
+            || ! Storage::disk('local')->exists($template->file_path)
+        ) {
             throw new RuntimeException('File template sekolah tidak ditemukan di penyimpanan server.');
         }
 

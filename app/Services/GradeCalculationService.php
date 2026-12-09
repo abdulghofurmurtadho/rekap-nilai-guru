@@ -158,6 +158,10 @@ class GradeCalculationService
      */
     public function recalculateForClassSubject(int $userId, Classroom $classroom, Subject $subject): array
     {
+        if ((int) $classroom->user_id !== $userId || (int) $subject->user_id !== $userId) {
+            abort(404);
+        }
+
         $components = AssessmentComponent::ownedBy($userId)
             ->where('class_id', $classroom->id)
             ->where('subject_id', $subject->id)
@@ -215,12 +219,12 @@ class GradeCalculationService
 
             GradeSummary::updateOrCreate(
                 [
+                    'user_id' => $userId,
                     'student_id' => $student->id,
                     'subject_id' => $subject->id,
                     'academic_year_id' => $classroom->academic_year_id,
                 ],
                 [
-                    'user_id' => $userId,
                     'original_score' => $result['original_score'],
                     'remedial_score' => $result['remedial_score'],
                     'remedial_rule' => $result['remedial_rule'],

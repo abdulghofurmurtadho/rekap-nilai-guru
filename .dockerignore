@@ -3,6 +3,7 @@
 .gitignore
 .gitattributes
 .github
+/.agent
 
 # Dependencies & Build Artifacts (rebuilt cleanly inside Docker)
 /node_modules

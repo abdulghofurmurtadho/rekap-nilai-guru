@@ -61,20 +61,23 @@ Route::middleware('auth')->group(function (): void {
 // Rute Panel Administrator Sistem (Khusus role = 'admin')
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
-    Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
-    Route::put('/users/{user}/reset-password', [UserManagementController::class, 'resetPassword'])->name('users.reset-password');
-    Route::post('/users/{user}/toggle-active', [UserManagementController::class, 'toggleActive'])->name('users.toggle-active');
-    Route::post('/users/{user}/vip', [UserManagementController::class, 'updateVip'])->name('users.update-vip');
-    Route::post('/settings/toggle-vip-mode', [UserManagementController::class, 'toggleVipMode'])->name('settings.toggle-vip-mode');
-    Route::post('/settings/toggle-public-registration', [UserManagementController::class, 'togglePublicRegistration'])->name('settings.toggle-public-registration');
-
     Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
-    Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
-    Route::delete('/vouchers/{voucher}', [VoucherController::class, 'destroy'])->name('vouchers.destroy');
-
     Route::get('/password-requests', [PasswordResetTicketController::class, 'index'])->name('password-requests.index');
-    Route::post('/password-requests/{ticket}/resolve', [PasswordResetTicketController::class, 'resolve'])->name('password-requests.resolve');
-    Route::post('/password-requests/{ticket}/reject', [PasswordResetTicketController::class, 'reject'])->name('password-requests.reject');
+
+    Route::middleware('throttle:30,1')->group(function (): void {
+        Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
+        Route::put('/users/{user}/reset-password', [UserManagementController::class, 'resetPassword'])->name('users.reset-password');
+        Route::post('/users/{user}/toggle-active', [UserManagementController::class, 'toggleActive'])->name('users.toggle-active');
+        Route::post('/users/{user}/vip', [UserManagementController::class, 'updateVip'])->name('users.update-vip');
+        Route::post('/settings/toggle-vip-mode', [UserManagementController::class, 'toggleVipMode'])->name('settings.toggle-vip-mode');
+        Route::post('/settings/toggle-public-registration', [UserManagementController::class, 'togglePublicRegistration'])->name('settings.toggle-public-registration');
+
+        Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
+        Route::delete('/vouchers/{voucher}', [VoucherController::class, 'destroy'])->name('vouchers.destroy');
+
+        Route::post('/password-requests/{ticket}/resolve', [PasswordResetTicketController::class, 'resolve'])->name('password-requests.resolve');
+        Route::post('/password-requests/{ticket}/reject', [PasswordResetTicketController::class, 'reject'])->name('password-requests.reject');
+    });
 });
 
 // Rute Aplikasi Guru (Khusus role = 'teacher', Admin otomatis diarahkan ke /admin/users)

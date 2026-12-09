@@ -5,17 +5,24 @@ namespace Tests\Feature;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
 use App\Models\PasswordResetRequest;
+use App\Models\SchoolExcelTemplate;
 use App\Models\Student;
 use App\Models\Subject;
+use App\Models\SystemSetting;
 use App\Models\User;
+use App\Models\VoucherCode;
 use App\Services\GradeExportService;
 use App\Services\SchoolTemplateService;
+use Database\Seeders\AdminSeeder;
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoTutorialSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use RuntimeException;
 use Tests\TestCase;
 use ZipArchive;
 
@@ -276,5 +283,197 @@ class SecurityHardeningTest extends TestCase
         $adminResponse->assertSee('data-auth="true"', false);
         $adminResponse->assertHeader('Pragma', 'no-cache');
         $this->assertStringContainsString('no-store', (string) $adminResponse->headers->get('Cache-Control'));
+    }
+
+    public function test_admin_seeder_rejects_weak_passwords_and_does_not_seed_hardcoded_vouchers(): void
+    {
+        $this->seed(AdminSeeder::class);
+
+        // No hardcoded VIP vouchers may ever be seeded automatically
+        $this->assertSame(0, VoucherCode::count());
+
+        // Weak default admin passwords must be rejected
+        config(['app.admin.password' => 'admin123']);
+        $this->expectException(RuntimeException::class);
+        $this->seed(AdminSeeder::class);
+    }
+
+    public function test_demo_tutorial_seeder_creates_regular_teacher_only_and_is_locked_in_production_without_flag(): void
+    {
+        $this->seed(DemoTutorialSeeder::class);
+
+        $demoUser = User::where('email', 'demo@rekapnilai.sch.id')->firstOrFail();
+        $this->assertSame('teacher', $demoUser->role);
+        $this->assertFalse($demoUser->isAdmin());
+        $this->assertFalse((bool) $demoUser->is_vip_lifetime);
+        $this->assertNull($demoUser->vip_expires_at);
+
+        // In production environment, DemoTutorialSeeder must refuse to run unless APP_SEED_DEMO=true
+        $originalEnv = $this->app['env'];
+        try {
+            $this->app->instance('env', 'production');
+            config(['app.demo.seed_enabled' => false]);
+
+            // DatabaseSeeder also skips dummy teacher in production
+            $this->seed(DatabaseSeeder::class);
+            $this->assertDatabaseMissing('users', ['email' => 'guru@sekolah.sch.id']);
+
+            $this->expectException(RuntimeException::class);
+            $this->seed(DemoTutorialSeeder::class);
+        } finally {
+            $this->app->instance('env', $originalEnv);
+        }
+    }
+
+    public function test_non_admin_teacher_is_blocked_with_403_from_all_admin_vip_and_voucher_endpoints(): void
+    {
+        $teacher = User::factory()->create(['role' => 'teacher', 'is_active' => true]);
+        $otherTeacher = User::factory()->create(['role' => 'teacher', 'is_active' => true]);
+        $voucher = VoucherCode::create([
+            'code' => 'TEST-ADMIN-ONLY',
+            'label' => 'Test Voucher',
+            'duration_days' => 30,
+            'is_lifetime' => false,
+            'max_uses' => 5,
+            'used_count' => 0,
+        ]);
+
+        $this->actingAs($teacher)->get(route('admin.vouchers.index'))->assertStatus(403);
+        $this->actingAs($teacher)->post(route('admin.vouchers.store'), [
+            'code' => 'HACK-VIP',
+            'label' => 'Hack',
+            'package_type' => 'lifetime',
+            'max_uses' => 10,
+        ])->assertStatus(403);
+        $this->actingAs($teacher)->delete(route('admin.vouchers.destroy', $voucher->id))->assertStatus(403);
+        $this->actingAs($teacher)->post(route('admin.users.update-vip', $otherTeacher->id), [
+            'vip_action' => 'lifetime',
+        ])->assertStatus(403);
+        $this->actingAs($teacher)->put(route('admin.users.reset-password', $otherTeacher->id), [
+            'password' => 'HackedPass123',
+            'password_confirmation' => 'HackedPass123',
+        ])->assertStatus(403);
+        $this->actingAs($teacher)->post(route('admin.users.toggle-active', $otherTeacher->id))->assertStatus(403);
+        $this->actingAs($teacher)->post(route('admin.settings.toggle-vip-mode'))->assertStatus(403);
+        $this->actingAs($teacher)->post(route('admin.settings.toggle-public-registration'))->assertStatus(403);
+
+        $otherTeacher->refresh();
+        $this->assertFalse($otherTeacher->isVip());
+        $this->assertDatabaseHas('voucher_codes', ['id' => $voucher->id]);
+    }
+
+    public function test_voucher_cannot_be_redeemed_twice_by_same_teacher_and_password_requires_letters_and_numbers(): void
+    {
+        SystemSetting::setVipModeEnabled(true);
+
+        $teacherA = User::factory()->create(['role' => 'teacher', 'is_active' => true]);
+        $teacherB = User::factory()->create(['role' => 'teacher', 'is_active' => true]);
+
+        $voucher = VoucherCode::create([
+            'code' => 'SEKOLAH-30D',
+            'label' => 'Voucher Sekolah Multi-Guru',
+            'duration_days' => 30,
+            'is_lifetime' => false,
+            'max_uses' => 10,
+            'used_count' => 0,
+        ]);
+
+        // First claim by Teacher A succeeds
+        $this->actingAs($teacherA)
+            ->from(route('profile.edit'))
+            ->post(route('subscription.redeem'), ['code' => 'SEKOLAH-30D'])
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHasNoErrors();
+
+        // Duplicate claim of the exact same voucher by Teacher A is rejected
+        $this->actingAs($teacherA)
+            ->from(route('profile.edit'))
+            ->post(route('subscription.redeem'), ['code' => 'SEKOLAH-30D'])
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHasErrors('code');
+
+        $voucher->refresh();
+        $this->assertSame(1, $voucher->used_count);
+
+        // Teacher B can still claim the multi-use voucher normally
+        $this->actingAs($teacherB)
+            ->from(route('profile.edit'))
+            ->post(route('subscription.redeem'), ['code' => 'SEKOLAH-30D'])
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHasNoErrors();
+
+        $voucher->refresh();
+        $this->assertSame(2, $voucher->used_count);
+
+        // Registration rejects letter-only or number-only passwords
+        auth()->logout();
+        $this->from('/register')->post('/register', [
+            'name' => 'Guru Huruf Saja',
+            'email' => 'huruf.saja@sekolah.sch.id',
+            'password' => 'abcdefghij',
+            'password_confirmation' => 'abcdefghij',
+        ])->assertSessionHasErrors('password');
+
+        $this->from('/register')->post('/register', [
+            'name' => 'Guru Angka Saja',
+            'email' => 'angka.saja@sekolah.sch.id',
+            'password' => '1234567890',
+            'password_confirmation' => '1234567890',
+        ])->assertSessionHasErrors('password');
+    }
+
+    public function test_null_owned_by_scope_fails_closed_and_cross_tenant_template_export_returns_404(): void
+    {
+        $victim = User::factory()->create(['role' => 'teacher', 'is_vip_lifetime' => true]);
+        $attacker = User::factory()->create(['role' => 'teacher', 'is_vip_lifetime' => true]);
+
+        $victimYear = AcademicYear::create([
+            'user_id' => $victim->id,
+            'year_label' => '2026/2027',
+            'semester' => 'Ganjil',
+            'is_active' => true,
+        ]);
+        $victimClass = Classroom::create([
+            'user_id' => $victim->id,
+            'academic_year_id' => $victimYear->id,
+            'name' => '9A',
+        ]);
+        $victimSubject = Subject::create([
+            'user_id' => $victim->id,
+            'name' => 'Matematika',
+            'kkm' => 75,
+            'rounding_mode' => 'decimal_2',
+        ]);
+        Student::create([
+            'user_id' => $victim->id,
+            'class_id' => $victimClass->id,
+            'student_code' => '9001',
+            'full_name' => 'Siswa Rahasia',
+            'status' => 'active',
+        ]);
+
+        // Unauthenticated ownedBy(null) must fail closed (0 rows)
+        auth()->logout();
+        $this->assertSame(0, Student::ownedBy(null)->count());
+
+        $attackerTemplate = SchoolExcelTemplate::create([
+            'user_id' => $attacker->id,
+            'name' => 'Template Penyerang',
+            'file_path' => "school_templates/{$attacker->id}/dummy.xlsx",
+            'original_filename' => 'dummy.xlsx',
+            'start_row' => 10,
+            'sample_row_count' => 1,
+            'header_mapping' => [],
+            'column_mapping' => ['student_name' => 'C'],
+        ]);
+
+        // Attacker combining their own template_id with victim's class_id/subject_id must receive 404
+        $this->actingAs($attacker)
+            ->get(route('school-templates.export', [
+                'template_id' => $attackerTemplate->id,
+                'class_id' => $victimClass->id,
+                'subject_id' => $victimSubject->id,
+            ]))
+            ->assertNotFound();
     }
 }

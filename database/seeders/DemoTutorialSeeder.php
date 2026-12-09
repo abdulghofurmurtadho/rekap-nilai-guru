@@ -16,6 +16,7 @@ use App\Services\GradeCalculationService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DemoTutorialSeeder extends Seeder
 {
@@ -25,22 +26,39 @@ class DemoTutorialSeeder extends Seeder
      */
     public function run(): void
     {
+        $seedAllowedInProd = filter_var(
+            config('app.demo.seed_enabled') ?? env('APP_SEED_DEMO', false),
+            FILTER_VALIDATE_BOOLEAN
+        );
+
+        if (app()->environment('production') && ! $seedAllowedInProd) {
+            throw new \RuntimeException(
+                'DemoTutorialSeeder dikunci pada lingkungan produksi kecuali APP_SEED_DEMO=true.'
+            );
+        }
+
         /** @var GradeCalculationService $gradeService */
         $gradeService = app(GradeCalculationService::class);
 
+        $configuredDemoPassword = trim((string) (config('app.demo.password') ?? env('DEMO_TEACHER_PASSWORD', '')));
+
         mt_srand(20261207);
 
-        DB::transaction(function () use ($gradeService): void {
-            // 1. Buat / Perbarui Akun Guru Demo beserta Profil Sekolah Lengkap (Siap Cetak Rapor)
+        DB::transaction(function () use ($gradeService, $configuredDemoPassword): void {
+            // 1. Buat / Perbarui Akun Guru Demo (Role guru biasa reguler, tanpa hak admin maupun VIP permanen)
             $teacher = User::where('email', 'demo@rekapnilai.sch.id')->first() ?? new User();
+            $hashedPassword = $configuredDemoPassword !== ''
+                ? Hash::make($configuredDemoPassword)
+                : ($teacher->exists ? $teacher->password : Hash::make(Str::random(24)));
+
             $teacher->forceFill([
                 'name' => 'Budi Santoso, S.Pd.',
                 'email' => 'demo@rekapnilai.sch.id',
                 'email_verified_at' => now(),
-                'password' => Hash::make('DemoGuru123!'),
+                'password' => $hashedPassword,
                 'role' => 'teacher',
                 'is_active' => true,
-                'is_vip_lifetime' => true,
+                'is_vip_lifetime' => false,
                 'vip_expires_at' => null,
                 'nip_nuptk' => '198705142011011008',
                 'school_name' => 'SMP Negeri 1 Bojonegoro',

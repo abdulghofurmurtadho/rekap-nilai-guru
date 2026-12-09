@@ -1,8 +1,14 @@
 *.log
+*.pem
+*.key
 .DS_Store
 .env
+.env.*
+!.env.example
 .env.backup
 .env.production
+/database/*.sqlite
+/database/*.sqlite-*
 .phpactor.json
 .phpunit.result.cache
 /.codex

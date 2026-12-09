@@ -35,5 +35,6 @@
         <env name="ADMIN_NAME" value="Admin Pengujian"/>
         <env name="ADMIN_EMAIL" value="admin.test@example.com"/>
         <env name="ADMIN_PASSWORD" value="TestAdminPass123!"/>
+        <env name="DEMO_TEACHER_PASSWORD" value="password123"/>
     </php>
 </phpunit>

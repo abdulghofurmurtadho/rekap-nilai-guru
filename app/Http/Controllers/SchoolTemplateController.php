@@ -271,7 +271,11 @@ class SchoolTemplateController extends Controller
         $userId = (int) Auth::id();
         $template = SchoolExcelTemplate::ownedBy($userId)->findOrFail($schoolTemplate);
 
-        if (! Storage::disk('local')->exists($template->file_path)) {
+        if (
+            ! str_starts_with((string) $template->file_path, "school_templates/{$userId}/")
+            || str_contains((string) $template->file_path, '..')
+            || ! Storage::disk('local')->exists($template->file_path)
+        ) {
             abort(404, 'File template asli tidak ditemukan.');
         }
 
