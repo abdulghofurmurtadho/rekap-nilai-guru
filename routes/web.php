@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\VoucherController;
 use App\Http\Controllers\AssessmentComponentController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetRequestController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -52,6 +53,14 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/forgot-password', [PasswordResetRequestController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('password.request.store');
+
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])
+        ->middleware('throttle:15,1')
+        ->name('auth.google');
+
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
+        ->middleware('throttle:10,1')
+        ->name('auth.google.callback');
 });
 
 Route::middleware('auth')->group(function (): void {

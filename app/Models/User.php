@@ -32,6 +32,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'google_id',
     ];
 
     /**
@@ -56,6 +57,11 @@ class User extends Authenticatable
     public function isTeacher(): bool
     {
         return $this->role === 'teacher';
+    }
+
+    public function hasLocalPassword(): bool
+    {
+        return $this->password !== null && $this->password !== '';
     }
 
     public function isVip(): bool

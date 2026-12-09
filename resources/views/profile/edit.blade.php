@@ -191,17 +191,23 @@
                 @csrf
                 @method('PUT')
 
-                <div>
-                    <label for="current_password" class="block text-sm font-medium text-slate-700 mb-1">
-                        Kata Sandi Saat Ini
-                    </label>
-                    <input id="current_password"
-                           name="current_password"
-                           type="password"
-                           required
-                           autocomplete="current-password"
-                           class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
-                </div>
+                @if ($user->hasLocalPassword())
+                    <div>
+                        <label for="current_password" class="block text-sm font-medium text-slate-700 mb-1">
+                            Kata Sandi Saat Ini
+                        </label>
+                        <input id="current_password"
+                               name="current_password"
+                               type="password"
+                               required
+                               autocomplete="current-password"
+                               class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                    </div>
+                @else
+                    <p class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800 leading-relaxed">
+                        Akun Anda saat ini masuk melalui Google. Anda dapat mengatur kata sandi lokal di bawah ini jika ingin dapat masuk menggunakan email dan kata sandi.
+                    </p>
+                @endif
 
                 <div>
                     <label for="password" class="block text-sm font-medium text-slate-700 mb-1">
