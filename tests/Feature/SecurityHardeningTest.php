@@ -308,19 +308,27 @@ class SecurityHardeningTest extends TestCase
         $this->assertFalse((bool) $demoUser->is_vip_lifetime);
         $this->assertNull($demoUser->vip_expires_at);
 
-        // In production environment, DemoTutorialSeeder must refuse to run unless APP_SEED_DEMO=true
+        // In production environment, DemoTutorialSeeder must refuse to run (even with --force) unless APP_SEED_DEMO=true
         $originalEnv = $this->app['env'];
         try {
             $this->app->instance('env', 'production');
             config(['app.demo.seed_enabled' => false]);
 
             // DatabaseSeeder also skips dummy teacher in production
-            $this->seed(DatabaseSeeder::class);
+            $this->artisan('db:seed', [
+                '--class' => DatabaseSeeder::class,
+                '--force' => true,
+            ])->assertSuccessful()->run();
             $this->assertDatabaseMissing('users', ['email' => 'guru@sekolah.sch.id']);
 
             $this->expectException(RuntimeException::class);
-            $this->seed(DemoTutorialSeeder::class);
+            $this->expectExceptionMessage('DemoTutorialSeeder dikunci pada lingkungan produksi kecuali APP_SEED_DEMO=true.');
+            $this->artisan('db:seed', [
+                '--class' => DemoTutorialSeeder::class,
+                '--force' => true,
+            ])->run();
         } finally {
+            $this->app->offsetUnset(\Illuminate\Console\OutputStyle::class);
             $this->app->instance('env', $originalEnv);
         }
     }

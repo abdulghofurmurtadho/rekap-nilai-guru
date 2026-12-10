@@ -1,15 +1,114 @@
-// Vanilla JS ringan untuk drawer sidebar mobile (tanpa library eksternal & tanpa animasi berat)
+// Pre-paint sinkronisasi status sidebar (w-64 / w-20) & tema (light / dark) dari localStorage tanpa inline JS
+(() => {
+    try {
+        const root = document.documentElement;
+        const savedSidebar = window.localStorage.getItem('rn_sidebar_collapsed');
+        root.dataset.sidebar = savedSidebar === '1' ? 'collapsed' : 'expanded';
+
+        const savedTheme = window.localStorage.getItem('rn_theme');
+        const activeTheme = savedTheme === 'dark' ? 'dark' : 'light';
+        root.dataset.theme = activeTheme;
+        root.classList.toggle('dark', activeTheme === 'dark');
+    } catch (_) {
+        document.documentElement.dataset.sidebar = 'expanded';
+        document.documentElement.dataset.theme = 'light';
+    }
+})();
+
+// Interaksi Modern Collapsible Sidebar, Mobile Slide-Over Drawer, Floating Tooltip, & Light/Dark Mode
 document.addEventListener('DOMContentLoaded', () => {
+    const root = document.documentElement;
+    const sidebar = document.getElementById('app-sidebar');
     const openBtn = document.getElementById('sidebar-open-btn');
     const closeBtn = document.getElementById('sidebar-close-btn');
-    const sidebar = document.getElementById('app-sidebar');
     const backdrop = document.getElementById('sidebar-backdrop');
+    const collapseBtn = document.getElementById('sidebar-collapse-btn');
+    const tooltipEl = document.getElementById('sidebar-rail-tooltip');
+
+    const syncThemeButtons = () => {
+        const isDark = root.dataset.theme === 'dark';
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+            btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+            btn.setAttribute(
+                'aria-label',
+                isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'
+            );
+            const sunIcon = btn.querySelector('.theme-icon-sun');
+            const moonIcon = btn.querySelector('.theme-icon-moon');
+            if (sunIcon && moonIcon) {
+                sunIcon.classList.toggle('hidden', !isDark);
+                moonIcon.classList.toggle('hidden', isDark);
+            }
+        });
+    };
+
+    const syncCollapseButton = () => {
+        if (!collapseBtn) {
+            return;
+        }
+        const isCollapsed = root.dataset.sidebar === 'collapsed';
+        collapseBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        collapseBtn.setAttribute(
+            'aria-label',
+            isCollapsed ? 'Perlebar sidebar navigasi' : 'Lipat sidebar navigasi'
+        );
+        collapseBtn.setAttribute(
+            'title',
+            isCollapsed ? 'Perlebar sidebar (»)' : 'Lipat sidebar («)'
+        );
+    };
+
+    syncThemeButtons();
+    syncCollapseButton();
+
+    // Toggle Tema Terang / Gelap
+    document.addEventListener('click', (event) => {
+        const btn = event.target instanceof Element ? event.target.closest('[data-theme-toggle]') : null;
+        if (!(btn instanceof HTMLElement)) {
+            return;
+        }
+
+        const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = nextTheme;
+        root.classList.toggle('dark', nextTheme === 'dark');
+
+        try {
+            window.localStorage.setItem('rn_theme', nextTheme);
+        } catch (_) {
+            // Ignore storage errors
+        }
+
+        syncThemeButtons();
+    });
 
     if (!sidebar) {
         return;
     }
 
-    const openSidebar = () => {
+    const hideTooltip = () => {
+        if (tooltipEl) {
+            tooltipEl.classList.add('hidden');
+            tooltipEl.textContent = '';
+        }
+    };
+
+    // Toggle Lipat / Buka Sidebar Desktop (w-64 <-> w-20)
+    if (collapseBtn) {
+        collapseBtn.addEventListener('click', () => {
+            const nextCollapsed = root.dataset.sidebar !== 'collapsed';
+            root.dataset.sidebar = nextCollapsed ? 'collapsed' : 'expanded';
+            try {
+                window.localStorage.setItem('rn_sidebar_collapsed', nextCollapsed ? '1' : '0');
+            } catch (_) {
+                // Ignore storage errors
+            }
+            hideTooltip();
+            syncCollapseButton();
+        });
+    }
+
+    // Mobile Slide-Over Drawer (< lg)
+    const openMobileSidebar = () => {
         sidebar.classList.remove('-translate-x-full');
         if (backdrop) {
             backdrop.classList.remove('hidden');
@@ -17,9 +116,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (openBtn) {
             openBtn.setAttribute('aria-expanded', 'true');
         }
+        document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
     };
 
-    const closeSidebar = () => {
+    const closeMobileSidebar = () => {
         sidebar.classList.add('-translate-x-full');
         if (backdrop) {
             backdrop.classList.add('hidden');
@@ -27,25 +127,67 @@ document.addEventListener('DOMContentLoaded', () => {
         if (openBtn) {
             openBtn.setAttribute('aria-expanded', 'false');
         }
+        document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
     };
 
     if (openBtn) {
-        openBtn.addEventListener('click', openSidebar);
+        openBtn.addEventListener('click', openMobileSidebar);
     }
 
     if (closeBtn) {
-        closeBtn.addEventListener('click', closeSidebar);
+        closeBtn.addEventListener('click', closeMobileSidebar);
     }
 
     if (backdrop) {
-        backdrop.addEventListener('click', closeSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
     }
 
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
-            closeSidebar();
+            closeMobileSidebar();
+            hideTooltip();
         }
     });
+
+    // Tooltip mengambang ramah guru saat mode Icon Rail (w-20) di layar Desktop (>= 1024px)
+    if (tooltipEl) {
+        const showTooltipFor = (target) => {
+            if (root.dataset.sidebar !== 'collapsed' || window.innerWidth < 1024) {
+                hideTooltip();
+                return;
+            }
+
+            const label = target.dataset.sidebarTooltip || '';
+            if (!label) {
+                return;
+            }
+
+            const rect = target.getBoundingClientRect();
+            tooltipEl.textContent = label;
+            tooltipEl.classList.remove('hidden');
+
+            const top = Math.round(rect.top + rect.height / 2);
+            const left = Math.round(rect.right + 12);
+            tooltipEl.style.top = `${top}px`;
+            tooltipEl.style.left = `${left}px`;
+        };
+
+        sidebar.querySelectorAll('[data-sidebar-tooltip]').forEach((item) => {
+            if (!(item instanceof HTMLElement)) {
+                return;
+            }
+            item.addEventListener('mouseenter', () => showTooltipFor(item));
+            item.addEventListener('mouseleave', hideTooltip);
+            item.addEventListener('focus', () => showTooltipFor(item));
+            item.addEventListener('blur', hideTooltip);
+        });
+
+        const navScroll = sidebar.querySelector('.sidebar-nav-container');
+        if (navScroll) {
+            navScroll.addEventListener('scroll', hideTooltip, { passive: true });
+        }
+        window.addEventListener('resize', hideTooltip, { passive: true });
+    }
 });
 
 // Konfirmasi aman (tanpa inline JS): form dengan atribut data-confirm="pesan"

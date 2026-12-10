@@ -66,7 +66,7 @@ class GoogleAuthTest extends TestCase
         config([
             'services.google.client_id' => 'dummy-test-client.apps.googleusercontent.com',
             'services.google.client_secret' => 'dummy-non-secret-test-value',
-            'services.google.redirect' => 'http://localhost/auth/google/callback',
+            'services.google.redirect' => 'http://127.0.0.1:8000/auth/google/callback',
         ]);
 
         $response = $this->get(route('auth.google'));
@@ -75,6 +75,10 @@ class GoogleAuthTest extends TestCase
         $location = (string) $response->headers->get('Location');
         $this->assertStringStartsWith('https://accounts.google.com/o/oauth2/auth', $location);
         $this->assertStringContainsString('client_id=dummy-test-client.apps.googleusercontent.com', $location);
+        $this->assertStringContainsString(
+            'redirect_uri='.rawurlencode('http://127.0.0.1:8000/auth/google/callback'),
+            $location
+        );
     }
 
     public function test_new_user_signing_in_with_google_is_registered_as_regular_teacher_with_nullable_password(): void

@@ -10,17 +10,32 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Laravel\Socialite\Contracts\Provider as SocialiteProvider;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 use Throwable;
 
 class GoogleAuthController extends Controller
 {
+    private function googleDriver(): SocialiteProvider
+    {
+        $driver = Socialite::driver('google');
+        $redirectUri = trim((string) config('services.google.redirect', ''));
+
+        if ($redirectUri !== '' && $driver instanceof AbstractProvider) {
+            $driver->redirectUrl($redirectUri);
+        }
+
+        return $driver;
+    }
+
     public function redirect(): SymfonyRedirectResponse|RedirectResponse
     {
         if (
             blank(config('services.google.client_id'))
             || blank(config('services.google.client_secret'))
+            || blank(config('services.google.redirect'))
         ) {
             return redirect()->route('login')->withErrors([
                 'email' => 'Layanan masuk dengan Google belum dikonfigurasi. Silakan masuk menggunakan email dan kata sandi.',
@@ -28,7 +43,7 @@ class GoogleAuthController extends Controller
         }
 
         try {
-            return Socialite::driver('google')->redirect();
+            return $this->googleDriver()->redirect();
         } catch (Throwable) {
             return redirect()->route('login')->withErrors([
                 'email' => 'Tidak dapat menghubungkan ke layanan Google saat ini. Silakan coba beberapa saat lagi.',
@@ -45,7 +60,7 @@ class GoogleAuthController extends Controller
         }
 
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = $this->googleDriver()->user();
         } catch (Throwable) {
             return redirect()->route('login')->withErrors([
                 'email' => 'Gagal memverifikasi sesi masuk Google Anda. Silakan ulangi proses masuk.',
