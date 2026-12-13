@@ -130,12 +130,25 @@
                         <label for="tpl_file" class="block text-xs font-semibold text-on-surface mb-1">
                             1. Pilih Contoh File Rekap Nilai Sekolah (.xlsx) <span class="text-error">*</span>
                         </label>
-                        <input type="file"
-                               id="tpl_file"
-                               name="template_file"
-                               accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                               required
-                               class="w-full rounded-lg border border-outline-variant bg-white px-3 py-2.5 text-xs text-on-surface file:mr-3 file:rounded-md file:border-0 file:bg-secondary-container file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-on-secondary-container hover:file:bg-primary-container hover:file:text-on-primary">
+                        <div data-file-picker class="relative">
+                            <input type="file"
+                                   id="tpl_file"
+                                   name="template_file"
+                                   accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                                   required
+                                   data-file-input
+                                   class="peer sr-only">
+                            <label for="tpl_file"
+                                   class="flex items-center gap-3 w-full rounded-lg border border-outline-variant bg-white px-2.5 py-2 text-xs cursor-pointer hover:border-primary/60 peer-focus-visible:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/20 transition-colors">
+                                <span class="inline-flex items-center gap-1.5 rounded-md bg-surface-container px-3 py-1.5 text-xs font-semibold text-primary shrink-0">
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+                                    <span>Pilih File</span>
+                                </span>
+                                <span data-file-name
+                                      data-empty-text="Belum ada file dipilih"
+                                      class="text-xs text-slate-500 dark:text-slate-400 italic truncate min-w-0">Belum ada file dipilih</span>
+                            </label>
+                        </div>
                     </div>
 
                     <div>

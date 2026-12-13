@@ -36,7 +36,7 @@
                 </div>
 
                 {{-- Banner Pintasan Panduan di sisi kanan Hero --}}
-                <div class="flex flex-col items-start lg:items-end gap-2.5 bg-surface-container-low p-4 rounded-xl border border-surface-container lg:min-w-[260px]">
+                <div class="flex flex-col items-start lg:items-end gap-2.5 bg-surface-container-low p-4 rounded-xl border border-surface-container lg:min-w-[240px] shrink-0">
                     <div class="flex items-center gap-2.5">
                         <div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm shrink-0">
                             <span class="material-symbols-outlined text-[22px]">help_center</span>
@@ -47,8 +47,8 @@
                         </div>
                     </div>
                     <a href="{{ route('guide.index') }}"
-                       class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-xs font-semibold shadow-sm transition-colors">
-                        <span>Lihat Panduan Langkah demi Langkah &rarr;</span>
+                       class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-xs font-semibold shadow-sm transition-colors whitespace-nowrap">
+                        <span>Buka Panduan Lengkap &rarr;</span>
                     </a>
                 </div>
             </div>
@@ -308,7 +308,7 @@
                 <section class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/40 shadow-sm space-y-4">
                     <div class="flex items-center justify-between">
                         <div>
-                            <span class="text-[11px] uppercase tracking-widest text-secondary font-semibold">Audit Trail</span>
+                            <span class="text-[11px] uppercase tracking-widest text-secondary font-semibold">Catatan Aktivitas</span>
                             <h3 class="font-headline text-lg font-bold text-on-surface">Aktivitas Terbaru</h3>
                         </div>
                         <a href="{{ route('audit-logs.index') }}" class="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-container-low transition-colors" title="Lihat semua riwayat">
@@ -324,7 +324,7 @@
                                 <li class="py-2.5 flex items-start justify-between gap-3">
                                     <div class="min-w-0">
                                         <span class="inline-block rounded-full bg-surface-container px-2 py-0.5 text-[10px] font-semibold text-primary mr-1">
-                                            {{ $log->action }}
+                                            {{ $log->actionLabel() }}
                                         </span>
                                         <span class="text-xs text-on-surface-variant">{{ $log->summary_text }}</span>
                                     </div>

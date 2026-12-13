@@ -26,9 +26,12 @@
             && str_starts_with($rawAvatar, 'https://')
             && filter_var($rawAvatar, FILTER_VALIDATE_URL) !== false;
 
-        $navBase = 'sidebar-nav-item group flex items-center gap-3 px-3 py-2.5 text-sm rounded-xl transition-all duration-150';
+        $navBase = 'sidebar-nav-item group flex items-center gap-2.5 px-2.5 py-2 text-[13.5px] rounded-xl transition-all duration-150';
         $navActive = $navBase.' sidebar-nav-item-active';
         $navIdle = $navBase.' text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium';
+
+        $topbarAcademicYear = $activeAcademicYear
+            ?? ($currentUser ? \App\Models\AcademicYear::ownedBy($currentUser->id)->where('is_active', true)->first() : null);
     @endphp
 
     {{-- Backdrop gelap untuk slide-over drawer pada layar mobile (< lg) --}}
@@ -80,7 +83,7 @@
         </div>
 
         {{-- Daftar Menu Navigasi (Lega, Bersih, Tanpa Banner/Promo VIP) --}}
-        <div class="sidebar-nav-container flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        <div class="sidebar-nav-container flex-1 overflow-y-auto px-2.5 py-4 space-y-5">
             {{-- Kelompok 1: Menu Utama --}}
             <div class="space-y-1">
                 <div class="sidebar-section-title px-3 pb-1 text-[11px] font-semibold text-on-surface-variant/80 uppercase tracking-wider">
@@ -163,7 +166,7 @@
                        data-sidebar-tooltip="Tahun Ajaran & Semester"
                        class="{{ request()->routeIs('academic-years.*') ? $navActive : $navIdle }}">
                         <span class="material-symbols-outlined text-[20px] shrink-0">calendar_today</span>
-                        <span class="sidebar-label truncate">Tahun Ajaran &amp; Semester</span>
+                        <span class="sidebar-label truncate">Tahun Ajaran</span>
                     </a>
 
                     <a href="{{ route('profile.edit') }}"
@@ -253,7 +256,7 @@
 
     {{-- Wrapper Konten Utama --}}
     <div id="app-main-shell" class="lg:pl-64 min-h-screen flex flex-col transition-all duration-200 ease-out">
-        {{-- Topbar Bersih dengan Hamburger Mobile & Sakelar Light/Dark Mode --}}
+        {{-- Topbar Bersih dengan Indikator Tahun Ajaran Aktif, Hamburger Mobile & Sakelar Light/Dark Mode --}}
         <header class="no-print sticky top-0 z-20 h-16 bg-surface-container-lowest/95 backdrop-blur-xs border-b border-outline-variant/40 shadow-[0_1px_6px_rgba(0,0,0,0.03)] px-4 sm:px-6 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
                 <button id="sidebar-open-btn"
@@ -265,40 +268,53 @@
                     <span class="material-symbols-outlined text-[22px]">menu</span>
                 </button>
 
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container text-primary text-xs font-semibold min-w-0">
-                    <span class="material-symbols-outlined text-[16px] shrink-0">school</span>
-                    <span class="truncate">@yield('title', 'Dashboard')</span>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2.5">
-                {{-- Tombol Sakelar Mode Terang / Mode Gelap --}}
-                <button type="button"
-                        data-theme-toggle
-                        aria-label="Beralih ke Mode Gelap"
-                        aria-pressed="false"
-                        class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-outline-variant/50 bg-surface-container-low text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors cursor-pointer">
-                    <span class="theme-icon-moon material-symbols-outlined text-[19px]">dark_mode</span>
-                    <span class="theme-icon-sun hidden material-symbols-outlined text-[19px]">light_mode</span>
-                </button>
-
-                <a href="{{ route('profile.edit') }}"
-                   class="flex items-center gap-2.5 rounded-lg px-2 py-1 hover:bg-surface-container-low transition-colors">
-                    <div class="text-right hidden sm:block leading-tight">
-                        <div class="text-xs font-semibold text-on-surface">{{ $currentUser->name }}</div>
-                        <div class="text-[11px] text-on-surface-variant">{{ $currentUser->school_name ?: 'RekapNilai Guru' }}</div>
-                    </div>
-                    @if ($hasSafeAvatar)
-                        <img src="{{ $currentUser->avatar }}"
-                             alt="Avatar {{ $currentUser->name }}"
-                             referrerpolicy="no-referrer"
-                             class="w-8 h-8 rounded-full object-cover ring-2 ring-primary/20 shrink-0">
+                <a href="{{ route('academic-years.index') }}"
+                   title="Kelola Tahun Ajaran & Semester"
+                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-xs font-semibold text-on-surface transition-colors min-w-0">
+                    @if ($topbarAcademicYear)
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+                        <span class="truncate">Tahun Ajaran {{ $topbarAcademicYear->year_label }} ({{ $topbarAcademicYear->semester }})</span>
                     @else
-                        <div class="w-8 h-8 rounded-full bg-primary text-on-primary font-semibold text-xs flex items-center justify-center shrink-0">
-                            {{ $initials }}
-                        </div>
+                        <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0" aria-hidden="true"></span>
+                        <span class="truncate">Tahun Ajaran Belum Diatur</span>
                     @endif
                 </a>
+            </div>
+
+            <div class="flex items-center">
+                {{-- Saklar Geser (Sliding Pill Switch) Mode Terang / Mode Gelap --}}
+                <button type="button"
+                        role="switch"
+                        data-theme-toggle
+                        aria-checked="false"
+                        aria-label="Mode Terang aktif — beralih ke Mode Gelap"
+                        title="Ganti Mode Terang / Gelap"
+                        class="relative inline-flex items-center w-14 h-7 rounded-full p-1 bg-slate-200 hover:bg-slate-300/80 dark:bg-slate-700 dark:hover:bg-slate-600 border-0 transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 cursor-pointer shrink-0">
+                    {{-- Bulatan Thumb Putih yang Bergeser Mulus --}}
+                    <span class="theme-switch-thumb relative z-10 w-5 h-5 rounded-full bg-white shadow-sm transform translate-x-0 dark:translate-x-7 transition-transform duration-300 ease-in-out"></span>
+
+                    {{-- Dua Ikon Kecil Posisi Tetap (Matahari di Kiri, Bulan di Kanan) --}}
+                    <span class="pointer-events-none absolute inset-1 z-20 flex items-center justify-between" aria-hidden="true">
+                        <span class="flex w-5 h-5 items-center justify-center">
+                            <svg class="theme-icon-sun w-3.5 h-3.5 text-amber-500 dark:text-amber-300 transition-colors duration-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4"/>
+                                <path d="M12 2v2"/>
+                                <path d="M12 20v2"/>
+                                <path d="m4.93 4.93 1.41 1.41"/>
+                                <path d="m17.66 17.66 1.41 1.41"/>
+                                <path d="M2 12h2"/>
+                                <path d="M20 12h2"/>
+                                <path d="m6.34 17.66-1.41 1.41"/>
+                                <path d="m19.07 4.93-1.41 1.41"/>
+                            </svg>
+                        </span>
+                        <span class="flex w-5 h-5 items-center justify-center">
+                            <svg class="theme-icon-moon w-3.5 h-3.5 text-slate-500 dark:text-slate-800 transition-colors duration-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                            </svg>
+                        </span>
+                    </span>
+                </button>
             </div>
         </header>
 
@@ -307,7 +323,7 @@
         </main>
 
         <footer class="no-print w-full bg-surface-container-lowest border-t border-outline-variant/30 px-6 py-3 flex flex-col sm:flex-row items-center justify-between text-on-surface-variant text-xs gap-2">
-            <div>&copy; {{ date('Y') }} RekapNilai Guru &middot; Academic Precision</div>
+            <div>&copy; {{ date('Y') }} RekapNilai Guru &middot; Buku Nilai &amp; Rapor Digital</div>
             <div class="flex items-center gap-3">
                 <a href="{{ route('guide.index') }}" class="hover:text-primary font-medium">Panduan</a>
                 <span class="text-outline-variant">&bull;</span>

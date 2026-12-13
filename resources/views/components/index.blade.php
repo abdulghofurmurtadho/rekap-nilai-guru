@@ -43,8 +43,8 @@
                 Pastikan Anda sudah memiliki minimal 1 <a href="{{ route('classes.index') }}" class="font-semibold underline">Kelas</a> dan 1 <a href="{{ route('subjects.index') }}" class="font-semibold underline">Mata Pelajaran</a> terlebih dahulu.
             </div>
         @else
-            <form method="GET" action="{{ route('components.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
-                <div class="sm:col-span-5">
+            <form method="GET" action="{{ route('components.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(200px,1.4fr)_minmax(260px,2fr)_auto] gap-4 items-end">
+                <div>
                     <label for="class_id" class="block text-xs font-medium text-slate-700 mb-1">Pilih Kelas</label>
                     <select id="class_id" name="class_id" data-autosubmit
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
@@ -56,7 +56,7 @@
                     </select>
                 </div>
 
-                <div class="sm:col-span-5">
+                <div>
                     <label for="subject_id" class="block text-xs font-medium text-slate-700 mb-1">Pilih Mata Pelajaran</label>
                     <select id="subject_id" name="subject_id" data-autosubmit
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
@@ -68,8 +68,8 @@
                     </select>
                 </div>
 
-                <div class="sm:col-span-2">
-                    <button type="submit" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <div class="sm:col-span-2 lg:col-span-1">
+                    <button type="submit" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 cursor-pointer whitespace-nowrap">
                         Tampilkan
                     </button>
                 </div>
@@ -116,7 +116,7 @@
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">
                         KKM: <strong>{{ number_format((float) $selectedSubject->kkm, 2) }}</strong> &middot;
-                        Pembulatan: <strong>{{ $selectedSubject->rounding_mode }}</strong>
+                        Pembulatan: <strong>{{ $selectedSubject->roundingLabel() }}</strong>
                     </p>
                 </div>
 

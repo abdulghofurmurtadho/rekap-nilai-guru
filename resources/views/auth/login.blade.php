@@ -12,7 +12,7 @@
                         <span class="inline-block w-2 h-2 rounded-full bg-tertiary-fixed"></span>
                         <span class="text-[11px] font-semibold tracking-wide text-on-primary">RekapNilai Guru</span>
                     </div>
-                    <span class="text-[11px] font-semibold text-on-primary-container bg-white/10 px-2.5 py-0.5 rounded">Multi-Tenant Aman</span>
+                    <span class="text-[11px] font-semibold text-on-primary-container bg-white/10 px-2.5 py-0.5 rounded">Privasi Data Aman</span>
                 </div>
 
                 <div class="flex items-center gap-3 pt-1">

@@ -184,6 +184,10 @@
     vertical-align: middle;
 }
 
+.material-symbols-outlined.hidden {
+    display: none !important;
+}
+
 /* ==========================================================================
    Modern Collapsible SaaS Sidebar (Desktop w-64 <-> w-20 Icon Rail)
    Mobile (< 1024px) always renders full w-64 slide-over drawer.

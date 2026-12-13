@@ -175,26 +175,44 @@
                         class="lg:hidden p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low cursor-pointer">
                     <span class="material-symbols-outlined text-[22px]">menu</span>
                 </button>
-                <div class="min-w-0">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-primary">Panel Administrator</span>
-                    <div class="text-sm font-bold text-on-surface truncate">@yield('title', 'Manajemen Akun Guru')</div>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/40 text-xs font-semibold text-on-surface min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+                    <span class="truncate">Panel Administrator Aktif</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center">
+                {{-- Saklar Geser (Sliding Pill Switch) Mode Terang / Mode Gelap --}}
                 <button type="button"
+                        role="switch"
                         data-theme-toggle
-                        aria-label="Beralih ke Mode Gelap"
-                        aria-pressed="false"
-                        class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-outline-variant/50 bg-surface-container-low text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors cursor-pointer">
-                    <span class="theme-icon-moon material-symbols-outlined text-[19px]">dark_mode</span>
-                    <span class="theme-icon-sun hidden material-symbols-outlined text-[19px]">light_mode</span>
-                </button>
+                        aria-checked="false"
+                        aria-label="Mode Terang aktif — beralih ke Mode Gelap"
+                        title="Ganti Mode Terang / Gelap"
+                        class="relative inline-flex items-center w-14 h-7 rounded-full p-1 bg-slate-200 hover:bg-slate-300/80 dark:bg-slate-700 dark:hover:bg-slate-600 border-0 transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 cursor-pointer shrink-0">
+                    <span class="theme-switch-thumb relative z-10 w-5 h-5 rounded-full bg-white shadow-sm transform translate-x-0 dark:translate-x-7 transition-transform duration-300 ease-in-out"></span>
 
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-on-secondary-container">
-                    <span class="material-symbols-outlined text-[16px]">shield_person</span>
-                    <span>Role: Admin</span>
-                </span>
+                    <span class="pointer-events-none absolute inset-1 z-20 flex items-center justify-between" aria-hidden="true">
+                        <span class="flex w-5 h-5 items-center justify-center">
+                            <svg class="theme-icon-sun w-3.5 h-3.5 text-amber-500 dark:text-amber-300 transition-colors duration-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4"/>
+                                <path d="M12 2v2"/>
+                                <path d="M12 20v2"/>
+                                <path d="m4.93 4.93 1.41 1.41"/>
+                                <path d="m17.66 17.66 1.41 1.41"/>
+                                <path d="M2 12h2"/>
+                                <path d="M20 12h2"/>
+                                <path d="m6.34 17.66-1.41 1.41"/>
+                                <path d="m19.07 4.93-1.41 1.41"/>
+                            </svg>
+                        </span>
+                        <span class="flex w-5 h-5 items-center justify-center">
+                            <svg class="theme-icon-moon w-3.5 h-3.5 text-slate-500 dark:text-slate-800 transition-colors duration-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                            </svg>
+                        </span>
+                    </span>
+                </button>
             </div>
         </header>
 

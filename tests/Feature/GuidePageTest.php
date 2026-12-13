@@ -23,7 +23,7 @@ class GuidePageTest extends TestCase
 
         $this->actingAs($teacher)->get('/dashboard')
             ->assertOk()
-            ->assertSee('Lihat Panduan Langkah demi Langkah');
+            ->assertSee('Buka Panduan Lengkap');
 
         $this->actingAs($teacher)->get('/panduan')
             ->assertOk()

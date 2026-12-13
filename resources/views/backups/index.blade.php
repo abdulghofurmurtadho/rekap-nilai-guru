@@ -69,8 +69,25 @@
                     <label for="backup_file" class="block text-xs font-semibold text-on-surface mb-1">
                         Pilih File Cadangan dari Laptop <span class="text-error">*</span>
                     </label>
-                    <input id="backup_file" name="backup_file" type="file" accept=".json,application/json" required
-                           class="w-full rounded-lg border border-outline-variant/60 bg-surface px-3 py-2 text-sm text-on-surface focus:bg-white focus:border-primary focus:outline-none">
+                    <div data-file-picker class="relative">
+                        <input id="backup_file"
+                               name="backup_file"
+                               type="file"
+                               accept=".json,application/json"
+                               required
+                               data-file-input
+                               class="peer sr-only">
+                        <label for="backup_file"
+                               class="flex items-center gap-3 w-full rounded-lg border border-outline-variant/70 bg-white px-2.5 py-2 text-sm cursor-pointer hover:border-primary/60 peer-focus-visible:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/20 transition-colors">
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-surface-container px-3 py-1.5 text-xs font-semibold text-primary shrink-0">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+                                <span>Pilih File</span>
+                            </span>
+                            <span data-file-name
+                                  data-empty-text="Belum ada file dipilih"
+                                  class="text-xs text-slate-500 dark:text-slate-400 italic truncate min-w-0">Belum ada file dipilih</span>
+                        </label>
+                    </div>
                     <p class="mt-1 text-xs text-on-surface-variant">Format file <code>.json</code> yang pernah diunduh dari aplikasi ini.</p>
                 </div>
 

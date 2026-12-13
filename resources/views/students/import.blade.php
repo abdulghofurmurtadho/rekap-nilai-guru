@@ -42,9 +42,9 @@
                 Belum ada kelas. <a href="{{ route('classes.index') }}" class="font-semibold underline">Buat kelas terlebih dahulu</a> sebelum mengimpor siswa.
             </div>
         @else
-            <form method="POST" action="{{ route('students.import.preview') }}" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+            <form method="POST" action="{{ route('students.import.preview') }}" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(190px,1.2fr)_minmax(260px,1.8fr)_auto] gap-4 items-end">
                 @csrf
-                <div class="sm:col-span-4">
+                <div>
                     <label for="class_id" class="block text-xs font-medium text-slate-700 mb-1">Kelas Tujuan <span class="text-red-600">*</span></label>
                     <select id="class_id" name="class_id" required
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
@@ -56,15 +56,32 @@
                     </select>
                 </div>
 
-                <div class="sm:col-span-5">
+                <div>
                     <label for="file" class="block text-xs font-medium text-slate-700 mb-1">File (.xlsx, .xls, atau .csv) <span class="text-red-600">*</span></label>
-                    <input id="file" name="file" type="file" accept=".xlsx,.xls,.csv" required
-                           class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
+                    <div data-file-picker class="relative">
+                        <input id="file"
+                               name="file"
+                               type="file"
+                               accept=".xlsx,.xls,.csv"
+                               required
+                               data-file-input
+                               class="peer sr-only">
+                        <label for="file"
+                               class="flex items-center gap-3 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm cursor-pointer hover:border-primary/60 peer-focus-visible:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/20 transition-colors">
+                            <span class="inline-flex items-center gap-1.5 rounded-md bg-surface-container px-3 py-1 text-xs font-semibold text-primary shrink-0">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+                                <span>Pilih File</span>
+                            </span>
+                            <span data-file-name
+                                  data-empty-text="Belum ada file dipilih"
+                                  class="text-xs text-slate-500 dark:text-slate-400 italic truncate min-w-0">Belum ada file dipilih</span>
+                        </label>
+                    </div>
                 </div>
 
-                <div class="sm:col-span-3">
+                <div class="sm:col-span-2 lg:col-span-1">
                     <button type="submit"
-                            class="w-full rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150 cursor-pointer">
+                            class="w-full rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors duration-150 cursor-pointer whitespace-nowrap">
                         Proses Pratinjau
                     </button>
                 </div>

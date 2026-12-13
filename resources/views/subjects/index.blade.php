@@ -4,11 +4,7 @@
 
 @section('content')
     @php
-        $roundingLabels = [
-            'decimal_2' => '2 Desimal (78.46)',
-            'decimal_1' => '1 Desimal (78.5)',
-            'nearest_int' => 'Bilangan Bulat (79)',
-        ];
+        $roundingLabels = \App\Models\Subject::ROUNDING_LABELS;
     @endphp
 
     <div class="mb-6">
@@ -35,42 +31,42 @@
     {{-- Form Tambah Mapel --}}
     <section class="mb-6 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-5 shadow-sm">
         <h2 class="text-sm font-semibold text-slate-900 mb-3">Tambah Mata Pelajaran</h2>
-        <form method="POST" action="{{ route('subjects.store') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <form method="POST" action="{{ route('subjects.store') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,2.2fr)_minmax(85px,0.75fr)_minmax(110px,0.9fr)_minmax(220px,1.65fr)_auto] gap-3 items-end">
             @csrf
-            <div class="sm:col-span-4">
+            <div class="sm:col-span-2 lg:col-span-1">
                 <label for="name" class="block text-xs font-medium text-slate-700 mb-1">Nama Mapel <span class="text-red-600">*</span></label>
                 <input id="name" name="name" type="text" required maxlength="100"
                        value="{{ old('name') }}" placeholder="Contoh: Bahasa Indonesia"
                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
             </div>
 
-            <div class="sm:col-span-2">
+            <div>
                 <label for="code" class="block text-xs font-medium text-slate-700 mb-1">Kode</label>
                 <input id="code" name="code" type="text" maxlength="20"
                        value="{{ old('code') }}" placeholder="BIN"
                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
             </div>
 
-            <div class="sm:col-span-2">
+            <div>
                 <label for="kkm" class="block text-xs font-medium text-slate-700 mb-1">KKM (0–100) <span class="text-red-600">*</span></label>
                 <input id="kkm" name="kkm" type="number" step="0.01" min="0" max="100" required
                        value="{{ old('kkm', '75.00') }}"
                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
             </div>
 
-            <div class="sm:col-span-2">
+            <div>
                 <label for="rounding_mode" class="block text-xs font-medium text-slate-700 mb-1">Pembulatan <span class="text-red-600">*</span></label>
                 <select id="rounding_mode" name="rounding_mode" required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
                     @foreach ($roundingLabels as $value => $label)
                         <option value="{{ $value }}" @selected(old('rounding_mode', 'decimal_2') === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
 
-            <div class="sm:col-span-2">
+            <div>
                 <button type="submit"
-                        class="w-full rounded-lg bg-primary-container px-4 py-2 text-sm font-semibold text-on-primary rounded-lg shadow-sm hover:bg-primary transition-colors duration-150 cursor-pointer">
+                        class="w-full rounded-lg bg-primary-container px-5 py-2 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary transition-colors duration-150 cursor-pointer whitespace-nowrap">
                     Simpan
                 </button>
             </div>

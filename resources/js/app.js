@@ -28,16 +28,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const syncThemeButtons = () => {
         const isDark = root.dataset.theme === 'dark';
         document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-            btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+            btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
             btn.setAttribute(
                 'aria-label',
-                isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'
+                isDark ? 'Mode Gelap aktif — beralih ke Mode Terang' : 'Mode Terang aktif — beralih ke Mode Gelap'
             );
-            const sunIcon = btn.querySelector('.theme-icon-sun');
-            const moonIcon = btn.querySelector('.theme-icon-moon');
-            if (sunIcon && moonIcon) {
-                sunIcon.classList.toggle('hidden', !isDark);
-                moonIcon.classList.toggle('hidden', isDark);
+            const thumb = btn.querySelector('.theme-switch-thumb');
+            if (thumb) {
+                thumb.classList.toggle('translate-x-7', isDark);
+                thumb.classList.toggle('translate-x-0', !isDark);
             }
         });
     };
@@ -252,6 +251,29 @@ document.addEventListener('change', (event) => {
     const el = event.target;
     if (el instanceof HTMLSelectElement && el.hasAttribute('data-autosubmit') && el.form) {
         el.form.submit();
+        return;
+    }
+
+    // Custom File Picker berbahasa Indonesia (tanpa inline JS): tampilkan nama file terpilih dengan aman (.textContent)
+    if (el instanceof HTMLInputElement && el.type === 'file' && el.hasAttribute('data-file-input')) {
+        const wrapper = el.closest('[data-file-picker]');
+        const nameEl = wrapper ? wrapper.querySelector('[data-file-name]') : null;
+        if (!(nameEl instanceof HTMLElement)) {
+            return;
+        }
+
+        const emptyText = nameEl.dataset.emptyText || 'Belum ada file dipilih';
+        const selectedFile = el.files && el.files.length > 0 ? el.files[0] : null;
+
+        if (selectedFile) {
+            nameEl.textContent = selectedFile.name;
+            nameEl.classList.remove('text-slate-500', 'dark:text-slate-400', 'italic');
+            nameEl.classList.add('text-on-surface', 'font-medium');
+        } else {
+            nameEl.textContent = emptyText;
+            nameEl.classList.remove('text-on-surface', 'font-medium');
+            nameEl.classList.add('text-slate-500', 'dark:text-slate-400', 'italic');
+        }
     }
 });
 

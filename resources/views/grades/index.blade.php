@@ -82,8 +82,8 @@
 
     {{-- Filter Tahun Ajaran, Kelas, Mata Pelajaran --}}
     <section class="mb-5 rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 shadow-sm">
-        <form method="GET" action="{{ route('grades.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div class="sm:col-span-3">
+        <form method="GET" action="{{ route('grades.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(205px,1.35fr)_minmax(120px,0.85fr)_minmax(280px,2.2fr)_auto] gap-3 items-end">
+            <div>
                 <label for="academic_year_id" class="block text-xs font-medium text-slate-700 mb-1">Tahun Ajaran</label>
                 <select id="academic_year_id" name="academic_year_id" data-autosubmit
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
@@ -95,7 +95,7 @@
                 </select>
             </div>
 
-            <div class="sm:col-span-3">
+            <div>
                 <label for="class_id" class="block text-xs font-medium text-slate-700 mb-1">Kelas</label>
                 <select id="class_id" name="class_id" data-autosubmit
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
@@ -107,7 +107,7 @@
                 </select>
             </div>
 
-            <div class="sm:col-span-4">
+            <div>
                 <label for="subject_id" class="block text-xs font-medium text-slate-700 mb-1">Mata Pelajaran</label>
                 <select id="subject_id" name="subject_id" data-autosubmit
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
@@ -121,8 +121,8 @@
                 </select>
             </div>
 
-            <div class="sm:col-span-2">
-                <button type="submit" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 cursor-pointer">
+            <div>
+                <button type="submit" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 cursor-pointer whitespace-nowrap">
                     Muat Tabel
                 </button>
             </div>
